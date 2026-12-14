@@ -108,7 +108,7 @@ function ActiveFilterChips({
       {chips.length > 0 ? (
         <div
           className="data-dictionary__active-chips d-flex flex-wrap mt-2"
-          role="list"
+          role="group"
           aria-label="Active filters"
         >
           {chips.map((chip) => (

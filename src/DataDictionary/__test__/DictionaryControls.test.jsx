@@ -161,6 +161,10 @@ describe('CategoryChipBar & ActiveFilterChips', () => {
       />,
     );
     expect(screen.getByText(/3/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('group', { name: /active filters/i }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
     fireEvent.click(
       screen.getByRole('button', { name: /remove filter redacted/i }),
     );
