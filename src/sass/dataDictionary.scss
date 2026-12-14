@@ -10,8 +10,14 @@
       .btn-outline-danger {
         color: #dc3545;
 
-        &:hover,
         &:focus {
+          color: #a71d2a;
+        }
+
+        &:hover,
+        &:active {
+          background-color: #dc3545;
+          border-color: #dc3545;
           color: #fff;
         }
       }
@@ -36,12 +42,37 @@
       max-width: 48rem;
     }
 
+    &__active-chip {
+      color: #495057;
+
+      &:hover,
+      &:focus,
+      &:active {
+        color: #212529;
+      }
+    }
+
     &__clear-search,
-    &__active-chip,
     &__copy-name,
     &__detail-cat,
     &__pager-btn {
       color: #495057;
+
+      &:focus {
+        color: #495057;
+      }
+
+      &:not(:disabled):hover,
+      &:not(:disabled):active {
+        background-color: #6c757d;
+        border-color: #6c757d;
+        color: #fff;
+      }
+
+      &:disabled {
+        background-color: transparent;
+        color: #6c757d;
+      }
     }
 
     &__clear-all,
