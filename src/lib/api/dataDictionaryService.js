@@ -1,0 +1,461 @@
+import axios from 'axios';
+import defaultTaxonomy from '../../DataDictionary/taxonomy.json';
+import mockDictionary from '../../DataDictionary/mockDictionary';
+
+const dictionaryCache = new Map();
+
+function slugify(value) {
+  return String(value || '')
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '');
+}
+
+function unwrapPayload(rawPayload) {
+  let payload = rawPayload;
+  if (
+    payload &&
+    typeof payload === 'object' &&
+    !Array.isArray(payload) &&
+    Object.prototype.hasOwnProperty.call(payload, 'result')
+  ) {
+    payload = payload.result;
+  }
+  if (typeof payload === 'string') {
+    return JSON.parse(payload);
+  }
+  return payload || {};
+}
+
+function extractRawDatasetsAndVariables(payload) {
+  if (Array.isArray(payload)) {
+    const rawVariables = [];
+    payload.forEach((ds) => {
+      if (ds && Array.isArray(ds.variables)) {
+        ds.variables.forEach((v) => {
+          rawVariables.push({ ...v, dataset: v?.dataset ?? ds.id });
+        });
+      }
+    });
+    return { rawDatasets: payload, rawVariables };
+  }
+
+  const rawDatasets = Array.isArray(payload?.datasets) ? payload.datasets : [];
+  if (Array.isArray(payload?.variables)) {
+    return { rawDatasets, rawVariables: payload.variables };
+  }
+
+  const rawVariables = [];
+  rawDatasets.forEach((ds) => {
+    if (ds && Array.isArray(ds.variables)) {
+      ds.variables.forEach((v) => {
+        rawVariables.push({ ...v, dataset: v?.dataset ?? ds.id });
+      });
+    }
+  });
+  return { rawDatasets, rawVariables };
+}
+
+function normalizeRelease(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'all' || normalized === 'releasable') {
+    return 'all';
+  }
+  if (
+    normalized === 'internal' ||
+    normalized === 'redacted' ||
+    normalized === 'high_risk' ||
+    normalized === 'high risk'
+  ) {
+    return 'redacted';
+  }
+  return 'unknown';
+}
+
+function normalizeRange(range) {
+  if (!range || typeof range !== 'object') {
+    return null;
+  }
+  const min =
+    typeof range.min === 'number' && !Number.isNaN(range.min)
+      ? range.min
+      : null;
+  const max =
+    typeof range.max === 'number' && !Number.isNaN(range.max)
+      ? range.max
+      : null;
+  if (min === null && max === null) {
+    return null;
+  }
+  return { min, max };
+}
+
+function normalizeAi(ai) {
+  if (!ai || typeof ai !== 'object') {
+    return null;
+  }
+  const text = typeof ai.text === 'string' ? ai.text.trim() : '';
+  if (!text) {
+    return null;
+  }
+  if (
+    String(ai.status || '')
+      .trim()
+      .toLowerCase() === 'rejected'
+  ) {
+    return null;
+  }
+  return {
+    text,
+    confidence: ai.confidence ?? null,
+    sources: Array.isArray(ai.sources) ? ai.sources : [],
+    status:
+      typeof ai.status === 'string' && ai.status.trim()
+        ? ai.status.trim()
+        : 'Experimental draft.',
+    generated_by: ai.generated_by ?? null,
+    generated_at: ai.generated_at ?? null,
+    shared_with: ai.shared_with ?? null,
+  };
+}
+
+function resolveDatasetTaxonomy(dataset, taxDatasets) {
+  const id = String(dataset?.id ?? '');
+  const name = dataset?.name ?? dataset?.label ?? id;
+  const matchedTax = taxDatasets[id] || taxDatasets[slugify(name)] || null;
+
+  const domain =
+    (typeof dataset?.domain === 'string' && dataset.domain.trim()) ||
+    matchedTax?.domain ||
+    'Other';
+  const data_category =
+    (typeof dataset?.data_category === 'string' &&
+      dataset.data_category.trim()) ||
+    matchedTax?.data_category ||
+    null;
+
+  return { id, name, domain, data_category };
+}
+
+function buildOrderedCategories(payloadCategories, taxCategories, datasets) {
+  const referencedIds = new Set(
+    datasets.map((d) => d.data_category).filter(Boolean),
+  );
+  const categoryById = new Map();
+  const ordered = [];
+
+  const register = (cat) => {
+    if (
+      !cat ||
+      !cat.id ||
+      !referencedIds.has(cat.id) ||
+      categoryById.has(cat.id)
+    ) {
+      return;
+    }
+    const normalized = {
+      id: cat.id,
+      label: cat.label ?? cat.name ?? cat.id,
+      name: cat.name ?? cat.label ?? cat.id,
+    };
+    categoryById.set(cat.id, normalized);
+    ordered.push(normalized);
+  };
+
+  if (Array.isArray(payloadCategories)) {
+    payloadCategories.forEach(register);
+  }
+  if (Array.isArray(taxCategories)) {
+    taxCategories.forEach(register);
+  }
+
+  referencedIds.forEach((id) => {
+    if (!categoryById.has(id)) {
+      const fallback = { id, label: id, name: id };
+      categoryById.set(id, fallback);
+      ordered.push(fallback);
+    }
+  });
+
+  return { categories: ordered, categoryById };
+}
+
+function buildOrderedDomains(taxDomains, datasets) {
+  const presentDomains = new Set(datasets.map((d) => d.domain).filter(Boolean));
+  const orderedTaxDomains = (
+    Array.isArray(taxDomains) ? taxDomains : []
+  ).filter((d) => d !== 'Other');
+  const taxDomainSet = new Set(orderedTaxDomains);
+
+  const domains = orderedTaxDomains.filter((d) => presentDomains.has(d));
+  const customDomains = [...presentDomains]
+    .filter((d) => !taxDomainSet.has(d) && d !== 'Other')
+    .sort((a, b) => a.localeCompare(b));
+  domains.push(...customDomains);
+
+  if (presentDomains.has('Other')) {
+    domains.push('Other');
+  }
+  return domains;
+}
+
+/**
+ * Normalize a raw API or mock phenotype data dictionary payload into the canonical model.
+ * @param {object|Array|string} rawPayload
+ * @param {object} [taxonomy]
+ * @returns {object}
+ */
+export function normalizeDictionaryResponse(
+  rawPayload,
+  taxonomy = defaultTaxonomy,
+) {
+  const payload = unwrapPayload(rawPayload);
+  const { rawDatasets, rawVariables } = extractRawDatasetsAndVariables(payload);
+  const taxDatasets = taxonomy?.datasets || {};
+
+  const datasets = [];
+  const datasetById = new Map();
+
+  const ensureDataset = (rawDs) => {
+    const { id, name, domain, data_category } = resolveDatasetTaxonomy(
+      rawDs,
+      taxDatasets,
+    );
+    if (!id || datasetById.has(id)) {
+      return datasetById.get(id);
+    }
+    const versions = Array.isArray(rawDs?.versions)
+      ? rawDs.versions
+      : rawDs?.versions
+        ? [rawDs.versions]
+        : [];
+    const normalized = {
+      id,
+      name,
+      domain,
+      data_category,
+      versions,
+      studyLabel: rawDs?.studyLabel ?? rawDs?.study_label ?? null,
+      variable_count: 0,
+      releasable_count: 0,
+      redacted_count: 0,
+    };
+    datasetById.set(id, normalized);
+    datasets.push(normalized);
+    return normalized;
+  };
+
+  rawDatasets.forEach(ensureDataset);
+  rawVariables.forEach((v) => {
+    if (v?.dataset && !datasetById.has(String(v.dataset))) {
+      ensureDataset({ id: String(v.dataset), name: String(v.dataset) });
+    }
+  });
+
+  const { categories, categoryById } = buildOrderedCategories(
+    payload?.data_categories,
+    taxonomy?.data_categories,
+    datasets,
+  );
+  const domains = buildOrderedDomains(taxonomy?.domains, datasets);
+
+  const datasetsPerVarName = new Map();
+  rawVariables.forEach((v) => {
+    const varName = String(v?.name ?? '');
+    const dsId = String(v?.dataset ?? '');
+    if (!datasetsPerVarName.has(varName)) {
+      datasetsPerVarName.set(varName, new Set());
+    }
+    if (dsId) {
+      datasetsPerVarName.get(varName).add(dsId);
+    }
+  });
+
+  const seenVarIds = new Set();
+  const variables = rawVariables.map((v, idx) => {
+    const name = String(v?.name ?? '');
+    const dataset = String(v?.dataset ?? '');
+    const label = typeof v?.label === 'string' ? v.label : '';
+    const data_type = v?.data_type ? String(v.data_type).toLowerCase() : '';
+    const release = normalizeRelease(v?.release);
+    const sequence = v?.sequence ?? null;
+    const versions = Array.isArray(v?.versions) ? v.versions : [];
+    const codedCategories = Array.isArray(v?.categories)
+      ? v.categories.map((c) => ({
+          code: c?.code ?? '',
+          label: c?.label ?? '',
+        }))
+      : [];
+    const range = normalizeRange(v?.range);
+    const ai = normalizeAi(v?.ai);
+
+    const baseId = `${dataset}/${name}`;
+    let id = baseId;
+    if (seenVarIds.has(id)) {
+      id = `${baseId}#${sequence ?? idx}`;
+      if (seenVarIds.has(id)) {
+        id = `${baseId}#${idx}`;
+      }
+    }
+    seenVarIds.add(id);
+
+    const dsObj = datasetById.get(dataset);
+    if (dsObj) {
+      dsObj.variable_count += 1;
+      if (release === 'all') {
+        dsObj.releasable_count += 1;
+      } else if (release === 'redacted') {
+        dsObj.redacted_count += 1;
+      }
+    }
+
+    const catObj = dsObj?.data_category
+      ? categoryById.get(dsObj.data_category)
+      : null;
+    const _cat = String(dsObj?.data_category || '').toLowerCase();
+    const _name = name.toLowerCase();
+    const _label = label.toLowerCase();
+    const codedLabels = codedCategories.map((c) => c.label).filter(Boolean);
+    const _hay = [
+      name,
+      label,
+      dsObj?.name,
+      catObj?.label,
+      catObj?.name,
+      ...codedLabels,
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    return {
+      id,
+      name,
+      dataset,
+      label,
+      data_type,
+      release,
+      calculated: Boolean(v?.calculated),
+      sequence,
+      versions,
+      categories: codedCategories,
+      range,
+      dataset_count: datasetsPerVarName.get(name)?.size || 1,
+      ai,
+      _cat,
+      _hay,
+      _name,
+      _label,
+    };
+  });
+
+  const releaseMeta =
+    payload?.meta?.release ?? payload?.studies?.[0]?.dmaqc_release ?? null;
+  const descriptionMeta =
+    payload?.meta?.description ?? payload?.studies?.[0]?.description ?? null;
+  const hasAiContext = variables.some((v) => v.ai !== null);
+
+  return {
+    meta: {
+      release: releaseMeta,
+      description: descriptionMeta,
+      isPlaceholder: false,
+      hasAiContext,
+    },
+    categories,
+    domains,
+    datasets,
+    variables,
+  };
+}
+
+function getApiConfig() {
+  const baseUrl =
+    (import.meta.env.DEV && import.meta.env.VITE_API_SERVICE_ADDRESS_DEV) ||
+    import.meta.env.VITE_API_SERVICE_ADDRESS ||
+    '';
+  const endpoint = import.meta.env.VITE_DATA_DICTIONARY_ENDPOINT || '';
+  const apiKey =
+    (import.meta.env.DEV && import.meta.env.VITE_API_SERVICE_KEY_DEV) ||
+    import.meta.env.VITE_API_SERVICE_KEY ||
+    '';
+
+  return {
+    baseUrl: String(baseUrl).trim(),
+    endpoint: String(endpoint).trim(),
+    apiKey: String(apiKey).trim(),
+  };
+}
+
+function serializeParams(params) {
+  const sorted = Object.keys(params)
+    .sort()
+    .reduce((acc, key) => {
+      acc[key] = params[key];
+      return acc;
+    }, {});
+  return JSON.stringify(sorted);
+}
+
+/**
+ * Fetch and normalize the human phenotype data dictionary, or return the bundled mock fallback when unconfigured.
+ * @param {object} [options]
+ * @param {boolean} [options.forceRefresh=false]
+ * @param {object} [options.params={}]
+ * @returns {Promise<object>}
+ */
+export async function fetchHumanPhenotypeDictionary({
+  forceRefresh = false,
+  params = {},
+} = {}) {
+  const { baseUrl, endpoint, apiKey } = getApiConfig();
+
+  if (!baseUrl || !endpoint) {
+    const cacheKey = '__placeholder__';
+    if (!forceRefresh && dictionaryCache.has(cacheKey)) {
+      return dictionaryCache.get(cacheKey);
+    }
+    const normalized = normalizeDictionaryResponse(
+      mockDictionary,
+      defaultTaxonomy,
+    );
+    const placeholder = {
+      ...normalized,
+      meta: {
+        ...normalized.meta,
+        isPlaceholder: true,
+      },
+    };
+    dictionaryCache.set(cacheKey, placeholder);
+    return placeholder;
+  }
+
+  const url = `${baseUrl.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`;
+  const requestParams = { ...params };
+  if (apiKey) {
+    requestParams.key = apiKey;
+  }
+
+  const cacheKey = `${url}?${serializeParams(requestParams)}`;
+  if (!forceRefresh && dictionaryCache.has(cacheKey)) {
+    return dictionaryCache.get(cacheKey);
+  }
+
+  const response = await axios.get(url, { params: requestParams });
+  const normalized = normalizeDictionaryResponse(
+    response?.data,
+    defaultTaxonomy,
+  );
+  dictionaryCache.set(cacheKey, normalized);
+  return normalized;
+}
+
+/**
+ * Clear the in-memory dictionary cache.
+ */
+export function clearDictionaryCache() {
+  dictionaryCache.clear();
+}

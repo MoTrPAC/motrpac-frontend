@@ -1,0 +1,366 @@
+{
+  "domains": [
+    "Enrollment & screening",
+    "Clinical measures",
+    "Fitness & function",
+    "Acute exercise bout",
+    "Training intervention",
+    "Biospecimen collection",
+    "Questionnaires, diet & activity",
+    "Safety"
+  ],
+  "data_categories": [
+    {
+      "id": "screening",
+      "label": "Screening",
+      "name": "Screening & eligibility"
+    },
+    {
+      "id": "enrollment",
+      "label": "Enrollment",
+      "name": "Consent, enrollment & participant key"
+    },
+    {
+      "id": "demographics",
+      "label": "Demographics",
+      "name": "Demographics & household"
+    },
+    {
+      "id": "medical-history",
+      "label": "Medical history",
+      "name": "Medical history & medications"
+    },
+    {
+      "id": "vitals",
+      "label": "Vitals",
+      "name": "Blood pressure & heart rate"
+    },
+    {
+      "id": "anthropometrics",
+      "label": "Anthropometrics",
+      "name": "Height, weight & waist circumference"
+    },
+    {
+      "id": "ecg",
+      "label": "ECG",
+      "name": "Resting electrocardiogram"
+    },
+    {
+      "id": "dxa",
+      "label": "DXA",
+      "name": "Dual-energy X-ray absorptiometry (body composition)"
+    },
+    {
+      "id": "clinical-labs",
+      "label": "Clinical labs",
+      "name": "Local clinical laboratory collection & results"
+    },
+    {
+      "id": "cpet",
+      "label": "CPET",
+      "name": "Cardiopulmonary exercise test (VO2peak)"
+    },
+    {
+      "id": "strength",
+      "label": "Strength",
+      "name": "Muscular strength (1RM, grip, isometric knee extension)"
+    },
+    {
+      "id": "acute-bout",
+      "label": "Acute exercise",
+      "name": "Acute exercise bout or control rest"
+    },
+    {
+      "id": "training",
+      "label": "Training",
+      "name": "Exercise training, familiarization & missed sessions"
+    },
+    {
+      "id": "monitoring",
+      "label": "Monitoring",
+      "name": "Intervention and control monitoring visits & calls"
+    },
+    {
+      "id": "collection-checks",
+      "label": "Collection checks",
+      "name": "Participant assessment before biospecimen collection"
+    },
+    {
+      "id": "blood",
+      "label": "Blood draw",
+      "name": "Blood specimen collection"
+    },
+    {
+      "id": "muscle",
+      "label": "Muscle biopsy",
+      "name": "Muscle (vastus lateralis) specimen collection"
+    },
+    {
+      "id": "adipose",
+      "label": "Adipose biopsy",
+      "name": "Adipose specimen collection"
+    },
+    {
+      "id": "diet",
+      "label": "Diet",
+      "name": "Dietary intake (DHQ III, 24-hour food record)"
+    },
+    {
+      "id": "activity-monitor",
+      "label": "Activity monitor",
+      "name": "Wearable activity monitor"
+    },
+    {
+      "id": "questionnaires",
+      "label": "Questionnaires",
+      "name": "Patient-reported outcomes (CES-D, PROMIS)"
+    },
+    {
+      "id": "safety",
+      "label": "Adverse events",
+      "name": "Adverse events & event ascertainment"
+    }
+  ],
+  "datasets": {
+    "pre_activity_medical_clearance": {
+      "domain": "Enrollment & screening",
+      "data_category": "screening"
+    },
+    "pre_screening_assessment": {
+      "domain": "Enrollment & screening",
+      "data_category": "screening"
+    },
+    "randomization_enrollment_clearance": {
+      "domain": "Enrollment & screening",
+      "data_category": "screening"
+    },
+    "adult_key": {
+      "domain": "Enrollment & screening",
+      "data_category": "enrollment"
+    },
+    "participant_and_consent_status_log": {
+      "domain": "Enrollment & screening",
+      "data_category": "enrollment"
+    },
+    "demographics": {
+      "domain": "Enrollment & screening",
+      "data_category": "demographics"
+    },
+    "participating_relatives": {
+      "domain": "Enrollment & screening",
+      "data_category": "demographics"
+    },
+    "medical_history": {
+      "domain": "Enrollment & screening",
+      "data_category": "medical-history"
+    },
+    "medication_inventory": {
+      "domain": "Enrollment & screening",
+      "data_category": "medical-history"
+    },
+    "blood_pressure_heart_rate": {
+      "domain": "Clinical measures",
+      "data_category": "vitals"
+    },
+    "height_weight_and_waist_circumference": {
+      "domain": "Clinical measures",
+      "data_category": "anthropometrics"
+    },
+    "resting_ecg": {
+      "domain": "Clinical measures",
+      "data_category": "ecg"
+    },
+    "dxa_scan_results_ge": {
+      "domain": "Clinical measures",
+      "data_category": "dxa"
+    },
+    "dxa_scan_results_hologic": {
+      "domain": "Clinical measures",
+      "data_category": "dxa"
+    },
+    "dxa_scan_worksheet": {
+      "domain": "Clinical measures",
+      "data_category": "dxa"
+    },
+    "local_lab_collection": {
+      "domain": "Clinical measures",
+      "data_category": "clinical-labs"
+    },
+    "local_lab_results": {
+      "domain": "Clinical measures",
+      "data_category": "clinical-labs"
+    },
+    "cardiopulmonary_exercise_test": {
+      "domain": "Fitness & function",
+      "data_category": "cpet"
+    },
+    "1rm_assessment_test": {
+      "domain": "Fitness & function",
+      "data_category": "strength"
+    },
+    "grip_strength": {
+      "domain": "Fitness & function",
+      "data_category": "strength"
+    },
+    "isometric_knee_extension": {
+      "domain": "Fitness & function",
+      "data_category": "strength"
+    },
+    "acute_endurance_exercise_test": {
+      "domain": "Acute exercise bout",
+      "data_category": "acute-bout"
+    },
+    "acute_resistance_exercise_test": {
+      "domain": "Acute exercise bout",
+      "data_category": "acute-bout"
+    },
+    "control_rest_record": {
+      "domain": "Acute exercise bout",
+      "data_category": "acute-bout"
+    },
+    "endurance_exercise_tracking_log": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "endurance_familiarization_session_1": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "endurance_familiarization_session_2": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "missed_exercise_session_log": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "resistance_exercise_tracking_log": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "resistance_familiarization_session_1": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "resistance_familiarization_session_2": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "resistance_familiarization_session_3": {
+      "domain": "Training intervention",
+      "data_category": "training"
+    },
+    "control_adherence_call": {
+      "domain": "Training intervention",
+      "data_category": "monitoring"
+    },
+    "control_monitoring_visit": {
+      "domain": "Training intervention",
+      "data_category": "monitoring"
+    },
+    "intervention_monitoring_visit": {
+      "domain": "Training intervention",
+      "data_category": "monitoring"
+    },
+    "biospecimen_participant_collection_assessment": {
+      "domain": "Biospecimen collection",
+      "data_category": "collection-checks"
+    },
+    "biospecimen_participant_collection_assessment_24_hour": {
+      "domain": "Biospecimen collection",
+      "data_category": "collection-checks"
+    },
+    "blood_specimen_collection_pre_exercise_rest_1_timepoint_1": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_20_min_exercise_20_min_rest_2_timepoint_2": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_40_min_exercise_40_min_rest_2_timepoint_3": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_10_min_post_exercise_10_min_rest_3_timepoint_4": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_30_min_post_exercise_30_min_rest_3_timepoint_5": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_3_5_hour_post_exercise_3_5_hour_rest_3_timepoint_6": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "blood_specimen_collection_24_hour_post_exercise_24_hour_rest_3_timepoint_7": {
+      "domain": "Biospecimen collection",
+      "data_category": "blood"
+    },
+    "muscle_specimen_collection_pre_exercise_rest_1_timepoint_1": {
+      "domain": "Biospecimen collection",
+      "data_category": "muscle"
+    },
+    "muscle_specimen_collection_15_min_post_exercise_15_min_rest_3_timepoint_2": {
+      "domain": "Biospecimen collection",
+      "data_category": "muscle"
+    },
+    "muscle_specimen_collection_3_5_hour_post_exercise_3_5_hour_rest_3_timepoint_3": {
+      "domain": "Biospecimen collection",
+      "data_category": "muscle"
+    },
+    "muscle_specimen_collection_24_hour_post_exercise_24_hour_rest_3_timepoint_4": {
+      "domain": "Biospecimen collection",
+      "data_category": "muscle"
+    },
+    "adipose_collection_pre_exercise_rest_1_timepoint_1": {
+      "domain": "Biospecimen collection",
+      "data_category": "adipose"
+    },
+    "adipose_collection_45_min_post_exercise_45_min_rest_3_timepoint_2": {
+      "domain": "Biospecimen collection",
+      "data_category": "adipose"
+    },
+    "adipose_collection_4_hour_post_exercise_4_hour_rest_3_timepoint_2": {
+      "domain": "Biospecimen collection",
+      "data_category": "adipose"
+    },
+    "adipose_collection_24_hour_post_exercise_24_hour_rest_3_timepoint_2": {
+      "domain": "Biospecimen collection",
+      "data_category": "adipose"
+    },
+    "24_hour_food_record": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "diet"
+    },
+    "dhq3": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "diet"
+    },
+    "dhq3_retest": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "diet"
+    },
+    "activity_monitor_record": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "activity-monitor"
+    },
+    "ces_d": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "questionnaires"
+    },
+    "promis": {
+      "domain": "Questionnaires, diet & activity",
+      "data_category": "questionnaires"
+    },
+    "adverse_event_log": {
+      "domain": "Safety",
+      "data_category": "safety"
+    },
+    "event_ascertainment": {
+      "domain": "Safety",
+      "data_category": "safety"
+    }
+  }
+}
