@@ -1,8 +1,10 @@
 import React from 'react';
+import { Link, useInRouterContext } from 'react-router-dom';
 import IconSet from './iconSet';
 import { HumanStudyDocuments } from '../DataAccess/studyDocuments';
 
 function HumanStudyDocumentsTable() {
+  const inRouter = useInRouterContext();
   // Handler to render study documents table rows
   function renderStudyDocumentsTableRow(item) {
     return (
@@ -33,6 +35,19 @@ function HumanStudyDocumentsTable() {
             {HumanStudyDocuments.map((item) => renderStudyDocumentsTableRow(item))}
           </div>
         </div>
+      </div>
+      <div className="card-footer bg-light small">
+        Explore human phenotype CRF variables interactively in the{' '}
+        {inRouter ? (
+          <Link to="/data-dictionary/phenotype/human">
+            Human Phenotype Data Dictionary
+          </Link>
+        ) : (
+          <a href="/data-dictionary/phenotype/human">
+            Human Phenotype Data Dictionary
+          </a>
+        )}
+        .
       </div>
     </div>
   );

@@ -77,6 +77,9 @@ const KnowledgeCenter = lazy(() => import('../KnowledgeCenter/KnowledgeCenter'))
 const DataStatusTrackerConnected = lazy(
   () => import('../DataStatusTracker/dataStatusTracker'),
 );
+const DataDictionaryPage = lazy(
+  () => import('../DataDictionary/DataDictionaryPage'),
+);
 
 function App({ history = History }) {
   return (
@@ -212,6 +215,10 @@ function App({ history = History }) {
                 <Route path="/study-assays" element={<StudyAssays/>}/>
                 <Route path="/exercise-benefits" element={<ExerciseBenefits/>}/>
                 <Route path="/technical-guides/phenotype" element={<Phenotype/>}/>
+                <Route
+                  path="/data-dictionary/phenotype/human"
+                  element={<DataDictionaryPage />}
+                />
                 <Route path="/citation" element={<Citation/>}/>
                 <Route path="/glossary" element={<Glossary/>}/>
                 <Route path="/exerwise" element={<AskAssistant/>}/>

@@ -226,6 +226,12 @@ export function Navbar({
                     Browse Results
                   </Link>
                   <Link
+                    to="/data-dictionary/phenotype/human"
+                    className="dropdown-item"
+                  >
+                    Human Phenotype Data Dictionary
+                  </Link>
+                  <Link
                     id="reg_user"
                     to={
                       isAuthorized

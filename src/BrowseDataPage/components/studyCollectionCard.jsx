@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
+import { Link, useInRouterContext } from 'react-router-dom';
 import { DESIGN_MODIFIERS, KIND_LABELS, KIND_ORDER } from '../../lib/studyDataCards';
 import { allVersions, visibleSeries } from '../../lib/studyDataAccess';
 import CollectionActionButtons from './collectionActionButtons';
@@ -72,6 +73,26 @@ VersionSeries.propTypes = {
   onBrowseFiles: PropTypes.func,
 };
 
+function HumanPhenotypeDictionaryLink() {
+  const inRouter = useInRouterContext();
+  const className = 'small';
+  const label = 'Browse Human Phenotype Data Dictionary';
+
+  if (inRouter) {
+    return (
+      <Link to="/data-dictionary/phenotype/human" className={className}>
+        {label}
+      </Link>
+    );
+  }
+
+  return (
+    <a href="/data-dictionary/phenotype/human" className={className}>
+      {label}
+    </a>
+  );
+}
+
 /**
  * One family column. A kind can hold several independent series -- Human Main
  * Study's phenotype arrives as separate sub-collections, each with its own
@@ -79,7 +100,10 @@ VersionSeries.propTypes = {
  * Collapsing them into one list would present c2.0 of one as a later version of
  * c1.0 of another.
  */
-function KindCell({ kind, declared, series, userType, onBrowseFiles }) {
+function KindCell({ kind, species, declared, series, userType, onBrowseFiles }) {
+  const showDictionaryLink =
+    kind === 'phenotype' && species === 'human' && declared.length > 0;
+
   if (series.length === 0) {
     // Two different reasons for an empty cell, and they must not read alike.
     // Nothing declared means the data does not exist yet. Something declared
@@ -101,6 +125,11 @@ function KindCell({ kind, declared, series, userType, onBrowseFiles }) {
             ? note || `${KIND_LABELS[kind]} collections are not available for direct download.`
             : `${KIND_LABELS[kind]} results are in preparation — no released collections yet.`}
         </p>
+        {showDictionaryLink && (
+          <div className="mt-2">
+            <HumanPhenotypeDictionaryLink />
+          </div>
+        )}
       </div>
     );
   }
@@ -118,12 +147,18 @@ function KindCell({ kind, declared, series, userType, onBrowseFiles }) {
           onBrowseFiles={onBrowseFiles}
         />
       ))}
+      {showDictionaryLink && (
+        <div className="mt-2">
+          <HumanPhenotypeDictionaryLink />
+        </div>
+      )}
     </div>
   );
 }
 
 KindCell.propTypes = {
   kind: PropTypes.oneOf(KIND_ORDER).isRequired,
+  species: PropTypes.string.isRequired,
   declared: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
   series: PropTypes.arrayOf(PropTypes.shape({})).isRequired,
   userType: PropTypes.string,
@@ -174,6 +209,7 @@ function StudyCollectionCard({ study, userType = undefined, onBrowseFiles = () =
           <KindCell
             key={kind}
             kind={kind}
+            species={study.species}
             declared={allVersions(study.dataTypes[kind])}
             series={visibleSeries(study.dataTypes[kind], userType)}
             userType={userType}
