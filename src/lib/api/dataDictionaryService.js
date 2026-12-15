@@ -497,7 +497,9 @@ export async function fetchHumanPhenotypeDictionary({
 } = {}) {
   const { baseUrl, endpoint, apiKey } = getApiConfig();
 
-  if (!baseUrl || !endpoint) {
+  const isAbsoluteEndpoint = /^https?:\/\//i.test(endpoint);
+
+  if (!endpoint || (!isAbsoluteEndpoint && !baseUrl)) {
     const cacheKey = '__placeholder__';
     if (!forceRefresh && dictionaryCache.has(cacheKey)) {
       return dictionaryCache.get(cacheKey);
@@ -517,9 +519,11 @@ export async function fetchHumanPhenotypeDictionary({
     return placeholder;
   }
 
-  const url = `${baseUrl.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`;
+  const url = isAbsoluteEndpoint
+    ? endpoint
+    : `${baseUrl.replace(/\/+$/, '')}/${endpoint.replace(/^\/+/, '')}`;
   const requestParams = { ...params };
-  if (apiKey) {
+  if (!isAbsoluteEndpoint && apiKey) {
     requestParams.key = apiKey;
   }
 

@@ -366,4 +366,30 @@ describe('fetchHumanPhenotypeDictionary', () => {
       },
     );
   });
+
+  test('uses full URL in VITE_DATA_DICTIONARY_ENDPOINT directly without touching baseUrl or leaking API key', async () => {
+    vi.stubEnv('VITE_API_SERVICE_ADDRESS', 'https://api.example.org');
+    vi.stubEnv('VITE_API_SERVICE_ADDRESS_DEV', 'https://dev-api.example.org');
+    vi.stubEnv(
+      'VITE_DATA_DICTIONARY_ENDPOINT',
+      'http://127.0.0.1:8765/data-dictionary/phenotype/human',
+    );
+    vi.stubEnv('VITE_API_SERVICE_KEY', 'prod-secret');
+    vi.stubEnv('VITE_API_SERVICE_KEY_DEV', 'dev-secret');
+    axios.get.mockResolvedValueOnce({
+      data: {
+        datasets: [{ id: 'demographics', name: 'Demographics' }],
+        variables: [],
+      },
+    });
+
+    const dict = await fetchHumanPhenotypeDictionary();
+    expect(dict.meta.isPlaceholder).toBe(false);
+    expect(axios.get).toHaveBeenCalledWith(
+      'http://127.0.0.1:8765/data-dictionary/phenotype/human',
+      {
+        params: {},
+      },
+    );
+  });
 });
