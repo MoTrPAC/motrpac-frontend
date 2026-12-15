@@ -61,18 +61,100 @@ function normalizeRelease(value) {
   const normalized = String(value ?? '')
     .trim()
     .toLowerCase();
-  if (normalized === 'all' || normalized === 'releasable') {
+  if (normalized === 'releasable' || /^(?:1\s*-\s*)?all$/.test(normalized)) {
     return 'all';
   }
   if (
     normalized === 'internal' ||
     normalized === 'redacted' ||
-    normalized === 'high_risk' ||
-    normalized === 'high risk'
+    /^(?:3\s*-\s*)?high[\s_-]?risk$/.test(normalized)
   ) {
     return 'redacted';
   }
   return 'unknown';
+}
+
+function normalizeDataType(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'int' || normalized === 'integer') {
+    return 'numeric';
+  }
+  return normalized;
+}
+
+function normalizeBoolean(value) {
+  if (typeof value === 'boolean') {
+    return value;
+  }
+  if (typeof value === 'number') {
+    return value !== 0 && !Number.isNaN(value);
+  }
+  if (typeof value === 'string') {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === 'true' || normalized === '1' || normalized === 'yes') {
+      return true;
+    }
+    if (
+      normalized === 'false' ||
+      normalized === '0' ||
+      normalized === 'no' ||
+      normalized === ''
+    ) {
+      return false;
+    }
+  }
+  return Boolean(value);
+}
+
+function formatVersion(value) {
+  const s = String(value ?? '').trim();
+  if (!s) {
+    return '';
+  }
+  return /^\d+$/.test(s) ? `v${s}` : s;
+}
+
+function normalizeVersions(v) {
+  if (Array.isArray(v?.versions)) {
+    return v.versions.map(formatVersion).filter(Boolean);
+  }
+  const single = formatVersion(v?.version);
+  return single ? [single] : [];
+}
+
+function normalizeCategories(v) {
+  if (Array.isArray(v?.categories)) {
+    return v.categories.map((c) => ({
+      code: c?.code ?? '',
+      label: c?.label ?? '',
+    }));
+  }
+  const rawCodes = String(v?.categorical_values ?? '').trim();
+  const rawDefs = String(v?.category_definitions ?? '').trim();
+  if (!rawCodes && !rawDefs) {
+    return [];
+  }
+  const codes = rawCodes ? rawCodes.split('|').map((s) => s.trim()) : [];
+  const defs = rawDefs ? rawDefs.split('|').map((s) => s.trim()) : [];
+  const count = Math.max(codes.length, defs.length);
+  const pairs = [];
+  for (let i = 0; i < count; i += 1) {
+    const code = codes[i] ?? '';
+    const label = defs[i] ?? '';
+    if (code || label) {
+      pairs.push({ code, label });
+    }
+  }
+  return pairs;
+}
+
+function resolveVariableDatasetId(v) {
+  if (v?.dataset !== undefined && v?.dataset !== null && String(v.dataset)) {
+    return String(v.dataset);
+  }
+  return v?.data_set_name ? slugify(v.data_set_name) : '';
 }
 
 function normalizeRange(range) {
@@ -250,8 +332,12 @@ export function normalizeDictionaryResponse(
 
   rawDatasets.forEach(ensureDataset);
   rawVariables.forEach((v) => {
-    if (v?.dataset && !datasetById.has(String(v.dataset))) {
-      ensureDataset({ id: String(v.dataset), name: String(v.dataset) });
+    const dsId = resolveVariableDatasetId(v);
+    if (dsId && !datasetById.has(dsId)) {
+      ensureDataset({
+        id: dsId,
+        name: v?.data_set_name ? String(v.data_set_name).trim() : dsId,
+      });
     }
   });
 
@@ -264,8 +350,8 @@ export function normalizeDictionaryResponse(
 
   const datasetsPerVarName = new Map();
   rawVariables.forEach((v) => {
-    const varName = String(v?.name ?? '');
-    const dsId = String(v?.dataset ?? '');
+    const varName = String(v?.name ?? v?.field_name ?? '');
+    const dsId = resolveVariableDatasetId(v);
     if (!datasetsPerVarName.has(varName)) {
       datasetsPerVarName.set(varName, new Set());
     }
@@ -276,19 +362,15 @@ export function normalizeDictionaryResponse(
 
   const seenVarIds = new Set();
   const variables = rawVariables.map((v, idx) => {
-    const name = String(v?.name ?? '');
-    const dataset = String(v?.dataset ?? '');
-    const label = typeof v?.label === 'string' ? v.label : '';
-    const data_type = v?.data_type ? String(v.data_type).toLowerCase() : '';
-    const release = normalizeRelease(v?.release);
+    const name = String(v?.name ?? v?.field_name ?? '');
+    const dataset = resolveVariableDatasetId(v);
+    const rawLabel = v?.label ?? v?.field_name_description;
+    const label = typeof rawLabel === 'string' ? rawLabel : '';
+    const data_type = normalizeDataType(v?.data_type);
+    const release = normalizeRelease(v?.release ?? v?.external_data_release);
     const sequence = v?.sequence ?? null;
-    const versions = Array.isArray(v?.versions) ? v.versions : [];
-    const codedCategories = Array.isArray(v?.categories)
-      ? v.categories.map((c) => ({
-          code: c?.code ?? '',
-          label: c?.label ?? '',
-        }))
-      : [];
+    const versions = normalizeVersions(v);
+    const codedCategories = normalizeCategories(v);
     const range = normalizeRange(v?.range);
     const ai = normalizeAi(v?.ai);
 
@@ -338,7 +420,9 @@ export function normalizeDictionaryResponse(
       label,
       data_type,
       release,
-      calculated: Boolean(v?.calculated),
+      calculated: normalizeBoolean(
+        v?.calculated ?? v?.calculated_created_variable,
+      ),
       sequence,
       versions,
       categories: codedCategories,

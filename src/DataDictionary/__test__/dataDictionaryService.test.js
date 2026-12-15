@@ -215,6 +215,68 @@ describe('normalizeDictionaryResponse', () => {
     expect(dict.variables[0]._hay).toContain('yes');
     expect(dict.variables[0]._hay).toContain('demographics');
   });
+
+  test('normalizes raw DMAQC TSV values (1 - All, 3 - High Risk, int -> numeric, TRUE/FALSE strings, pipe-delimited codes)', () => {
+    const raw = {
+      variables: [
+        {
+          field_name: 'age_yrs',
+          data_set_name: 'Demographics',
+          version: '2',
+          external_data_release: '1 - All',
+          data_type: 'int',
+          field_name_description: 'Age in years',
+          calculated_created_variable: 'FALSE',
+          categorical_values: '',
+          category_definitions: '',
+        },
+        {
+          field_name: 'd_birth',
+          data_set_name: 'Demographics',
+          version: '1',
+          external_data_release: '3 - High Risk',
+          data_type: 'INT',
+          field_name_description: 'Date of birth',
+          calculated_created_variable: 'TRUE',
+          categorical_values: '0 | 1',
+          category_definitions: 'No | Yes',
+        },
+      ],
+    };
+
+    const dict = normalizeDictionaryResponse(raw, taxonomy);
+
+    expect(dict.datasets).toHaveLength(1);
+    expect(dict.datasets[0]).toMatchObject({
+      id: 'demographics',
+      name: 'Demographics',
+      domain: 'Enrollment & screening',
+      data_category: 'demographics',
+    });
+    expect(dict.variables[0]).toMatchObject({
+      id: 'demographics/age_yrs',
+      name: 'age_yrs',
+      label: 'Age in years',
+      data_type: 'numeric',
+      release: 'all',
+      calculated: false,
+      versions: ['v2'],
+      categories: [],
+    });
+    expect(dict.variables[1]).toMatchObject({
+      id: 'demographics/d_birth',
+      name: 'd_birth',
+      label: 'Date of birth',
+      data_type: 'numeric',
+      release: 'redacted',
+      calculated: true,
+      versions: ['v1'],
+      categories: [
+        { code: '0', label: 'No' },
+        { code: '1', label: 'Yes' },
+      ],
+    });
+  });
 });
 
 describe('fetchHumanPhenotypeDictionary', () => {
