@@ -69,6 +69,7 @@ function FacetSidebar({
     });
   }
 
+  const aiDisabled = !hasAiContext && !activeState.ai;
   const kindOptions = [
     {
       facet: 'coded',
@@ -76,6 +77,8 @@ function FacetSidebar({
       checked: Boolean(activeState.coded),
       count: counts?.coded ?? 0,
       badge: null,
+      disabled: false,
+      title: undefined,
     },
     {
       facet: 'calc',
@@ -83,17 +86,21 @@ function FacetSidebar({
       checked: Boolean(activeState.calc),
       count: counts?.calc ?? 0,
       badge: null,
+      disabled: false,
+      title: undefined,
     },
-  ];
-  if (hasAiContext) {
-    kindOptions.push({
+    {
       facet: 'ai',
       label: 'Has AI-generated context',
       checked: Boolean(activeState.ai),
       count: counts?.ai ?? 0,
       badge: 'Experimental',
-    });
-  }
+      disabled: aiDisabled,
+      title: aiDisabled
+        ? 'No AI-generated context annotations are available in this dataset yet'
+        : undefined,
+    },
+  ];
 
   const dataTypes = getOrderedDataTypes(counts?.type, activeState.type);
   const datasetsByDomain = groupDatasetsByDomain(dictionary?.datasets);
@@ -136,13 +143,15 @@ function FacetSidebar({
         {kindOptions.map((opt) => (
           <label
             key={opt.facet}
-            className="data-dictionary__facet-option d-flex align-items-center justify-content-between"
+            title={opt.title}
+            className={`data-dictionary__facet-option d-flex align-items-center justify-content-between${opt.disabled ? ' is-disabled' : ''}`}
           >
             <span className="d-flex align-items-center">
               <input
                 type="checkbox"
                 className="mr-2"
                 checked={opt.checked}
+                disabled={opt.disabled}
                 onChange={(e) =>
                   onChangeFilter(opt.facet, '1', e.target.checked)
                 }

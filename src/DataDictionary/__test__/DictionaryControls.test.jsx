@@ -293,7 +293,7 @@ describe('FacetSidebar', () => {
     ai: 0,
   };
 
-  test('renders Releasable/Redacted radios, hides AI checkbox when hasAiContext=false, and toggles domain accordions', () => {
+  test('renders Releasable/Redacted radios, shows disabled AI checkbox when hasAiContext=false, and toggles domain accordions', () => {
     const onToggleDomain = vi.fn();
     const onChangeFilter = vi.fn();
     const { rerender } = render(
@@ -309,9 +309,10 @@ describe('FacetSidebar', () => {
       />,
     );
     expect(screen.getByLabelText(/redacted/i)).toBeInTheDocument();
-    expect(
-      screen.queryByLabelText(/ai-generated context/i),
-    ).not.toBeInTheDocument();
+    const aiCheckbox = screen.getByLabelText(/ai-generated context/i);
+    expect(aiCheckbox).toBeInTheDocument();
+    expect(aiCheckbox).not.toBeChecked();
+    expect(aiCheckbox).toBeDisabled();
     expect(screen.queryByLabelText(/unknown/i)).not.toBeInTheDocument();
 
     fireEvent.click(
@@ -331,7 +332,7 @@ describe('FacetSidebar', () => {
         isOpen={true}
       />,
     );
-    expect(screen.getByLabelText(/ai-generated context/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/ai-generated context/i)).not.toBeDisabled();
     fireEvent.click(screen.getByLabelText(/1rm assessment test/i));
     expect(onChangeFilter).toHaveBeenCalledWith(
       'ds',

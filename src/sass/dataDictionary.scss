@@ -194,6 +194,11 @@
       margin-bottom: 0.3rem;
       cursor: pointer;
       gap: 0.5rem;
+
+      &.is-disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
     }
 
     &__facet-count {
