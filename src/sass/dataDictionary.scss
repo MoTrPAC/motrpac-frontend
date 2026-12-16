@@ -4,10 +4,8 @@
 .dataDictionaryPage {
   font-family: fonts.$opensans;
   color: #1f2d3d;
-  background-color: #f3f6fa;
-  padding-top: 1.15rem;
+  background-color: #fff;
   padding-bottom: 2rem;
-  min-height: calc(100vh - 5rem);
 
   .data-dictionary {
     .badge {
@@ -40,35 +38,19 @@
       }
     }
 
-    &__header {
+    &__controls {
       background: linear-gradient(180deg, #f5faff 0%, #ffffff 70%);
       border: 1px solid #cfe0f0;
       border-top: 4px solid colors.$primary-blue;
       border-radius: 0.5rem;
       box-shadow: 0 2px 6px rgba(22, 50, 79, 0.06);
-      padding: 0.9rem 1.15rem 0.75rem;
-
-      .page-title h1 {
-        color: #16324f;
-        font-weight: fonts.$bold-weight;
-      }
-    }
-
-    &__title-row {
-      .mb-3 {
-        margin-bottom: 0.35rem !important;
-      }
+      padding: 0.85rem 1.15rem 0.75rem;
     }
 
     &__release-pill {
       background-color: #e6f3fd;
       border: 1px solid #b2d7f7;
       color: #125aa0;
-    }
-
-    &__scope {
-      font-size: 0.92rem;
-      color: #425466 !important;
     }
 
     &__placeholder-notice {
@@ -217,7 +199,9 @@
     }
 
     &__search-group {
-      max-width: 50rem;
+      flex: 1 1 0%;
+      width: auto;
+      min-width: 0;
     }
 
     &__search-icon {
@@ -898,14 +882,6 @@
 
     &__backdrop {
       display: none;
-    }
-  }
-}
-
-@media (min-width: 768px) {
-  .dataDictionaryPage .data-dictionary {
-    &__scope {
-      white-space: nowrap;
     }
   }
 }
