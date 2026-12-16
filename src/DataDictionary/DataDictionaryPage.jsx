@@ -59,9 +59,6 @@ function buildLookups(dictionary) {
 
   const variablesById = new Map();
   const variablesByName = new Map();
-  let releasable = 0;
-  let redacted = 0;
-  let coded = 0;
 
   variables.forEach((v) => {
     variablesById.set(v.id, v);
@@ -69,15 +66,6 @@ function buildLookups(dictionary) {
       variablesByName.set(v.name, []);
     }
     variablesByName.get(v.name).push(v);
-
-    if (v.release === 'all') {
-      releasable += 1;
-    } else if (v.release === 'redacted') {
-      redacted += 1;
-    }
-    if (Array.isArray(v.categories) && v.categories.length > 0) {
-      coded += 1;
-    }
   });
 
   return {
@@ -86,13 +74,6 @@ function buildLookups(dictionary) {
     categoriesById,
     variablesById,
     variablesByName,
-    stats: {
-      total: variables.length,
-      datasets: datasets.length,
-      releasable,
-      redacted,
-      coded,
-    },
   };
 }
 
@@ -157,8 +138,45 @@ function DataDictionaryPage() {
     categoriesById,
     variablesById,
     variablesByName,
-    stats,
   } = useMemo(() => buildLookups(dictionary), [dictionary]);
+
+  const scopedStats = useMemo(() => {
+    const datasets = dictionary?.datasets || [];
+    const variables = dictionary?.variables || [];
+    const speciesFilter =
+      filterState.species && filterState.species !== 'all'
+        ? filterState.species
+        : null;
+
+    const matchingDatasets = speciesFilter
+      ? datasets.filter((ds) => (ds.species || 'human') === speciesFilter)
+      : datasets;
+    const matchingVariables = speciesFilter
+      ? variables.filter((v) => (v._species || 'human') === speciesFilter)
+      : variables;
+
+    let releasable = 0;
+    let redacted = 0;
+    let coded = 0;
+    matchingVariables.forEach((v) => {
+      if (v.release === 'all') {
+        releasable += 1;
+      } else if (v.release === 'redacted') {
+        redacted += 1;
+      }
+      if (Array.isArray(v.categories) && v.categories.length > 0) {
+        coded += 1;
+      }
+    });
+
+    return {
+      total: matchingVariables.length,
+      datasets: matchingDatasets.length,
+      releasable,
+      redacted,
+      coded,
+    };
+  }, [dictionary, filterState.species]);
 
   const tokens = useMemo(() => tokenizeQuery(filterState.q), [filterState.q]);
 
@@ -347,6 +365,26 @@ function DataDictionaryPage() {
     datasetOrder,
   ]);
 
+  const handleChangeSpecies = useCallback(
+    (nextSpecies) => {
+      setFilterState((prev) => {
+        if (prev.species === nextSpecies) {
+          return prev;
+        }
+        const nextDs =
+          nextSpecies === 'all'
+            ? prev.ds
+            : prev.ds.filter((id) => {
+                const ds = datasetsById.get(id);
+                return !ds || (ds.species || 'human') === nextSpecies;
+              });
+        return { ...prev, species: nextSpecies, ds: nextDs };
+      });
+      setVisibleLimit(PAGE_SIZE);
+    },
+    [datasetsById],
+  );
+
   const handleToggleCategory = useCallback((catId) => {
     setFilterState((prev) => ({
       ...prev,
@@ -361,8 +399,16 @@ function DataDictionaryPage() {
 
   const handleToggleDomainAll = useCallback(
     (dom, allSelected) => {
+      const speciesFilter =
+        filterState.species && filterState.species !== 'all'
+          ? filterState.species
+          : null;
       const domainDsIds = (dictionary?.datasets || [])
-        .filter((ds) => (ds.domain || 'Other') === dom)
+        .filter(
+          (ds) =>
+            (ds.domain || 'Other') === dom &&
+            (!speciesFilter || (ds.species || 'human') === speciesFilter),
+        )
         .map((ds) => ds.id);
       const domainSet = new Set(domainDsIds);
 
@@ -384,7 +430,7 @@ function DataDictionaryPage() {
       });
       setVisibleLimit(PAGE_SIZE);
     },
-    [dictionary],
+    [dictionary, filterState.species],
   );
 
   const handleChangeFilter = useCallback((facet, value, checked) => {
@@ -412,6 +458,9 @@ function DataDictionaryPage() {
       setSearchInput('');
     }
     setFilterState((prev) => {
+      if (key === 'species') {
+        return { ...prev, species: 'all' };
+      }
       if (key === 'q') {
         return { ...prev, q: '' };
       }
@@ -470,7 +519,7 @@ function DataDictionaryPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'motrpac-human-phenotype-data-dictionary.csv';
+    link.download = 'motrpac-data-dictionary.csv';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -492,9 +541,7 @@ function DataDictionaryPage() {
             className="spinner-border text-primary mr-3"
             aria-hidden="true"
           />
-          <span className="text-muted">
-            Loading phenotype data dictionary...
-          </span>
+          <span className="text-muted">Loading data dictionary...</span>
         </div>
       );
     }
@@ -502,9 +549,7 @@ function DataDictionaryPage() {
     if (error) {
       return (
         <div className="alert alert-danger data-dictionary__error" role="alert">
-          <p className="mb-2">
-            Failed to load the human phenotype data dictionary: {error}
-          </p>
+          <p className="mb-2">Failed to load the data dictionary: {error}</p>
           <button
             type="button"
             className="btn btn-sm btn-outline-danger"
@@ -524,7 +569,11 @@ function DataDictionaryPage() {
       <div className="data-dictionary">
         <DictionaryHeader
           meta={dictionary.meta}
-          stats={stats}
+          stats={scopedStats}
+          species={filterState.species}
+          speciesCounts={facetCounts.species}
+          onSpeciesChange={handleChangeSpecies}
+          dictType={filterState.dictType}
           searchValue={searchInput}
           onSearchChange={setSearchInput}
           searchInputRef={searchInputRef}
@@ -577,6 +626,7 @@ function DataDictionaryPage() {
               tokens={tokens}
               datasetsById={datasetsById}
               categoriesById={categoriesById}
+              species={filterState.species}
               hasFilters={activeFilters}
               onClearFilters={handleClearAll}
             />
@@ -612,7 +662,7 @@ function DataDictionaryPage() {
     <div className="dataDictionaryPage px-3 px-md-4 mb-4 container-fluid">
       <Helmet>
         <html lang="en" />
-        <title>Human Phenotype Data Dictionary - MoTrPAC Data Hub</title>
+        <title>Data Dictionary - MoTrPAC Data Hub</title>
       </Helmet>
       {renderContent()}
     </div>

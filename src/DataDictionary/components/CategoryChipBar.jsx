@@ -21,7 +21,7 @@ function CategoryChipBar({
       <div className="data-dictionary__cat-list d-flex flex-wrap">
         {categories.map((cat) => {
           const isSelected = selectedSet.has(cat.id);
-          const count = counts?.[cat.id] ?? 0;
+          const count = counts?.[cat.id.toLowerCase()] ?? counts?.[cat.id] ?? 0;
           const isZero = !isSelected && count === 0;
           const className = [
             'btn btn-sm data-dictionary__cat-chip',

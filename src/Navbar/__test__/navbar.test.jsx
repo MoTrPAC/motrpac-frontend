@@ -84,13 +84,13 @@ describe('Navbar', () => {
     expect(screen.queryByText(/dashboard/i)).not.toBeInTheDocument();
   });
 
-  test('renders public Human Phenotype Data Dictionary link in Browse Data menu when unauthenticated', () => {
+  test('renders public Data Dictionary link in Browse Data menu when unauthenticated', () => {
     renderWithProviders(<Navbar />);
 
     const link = screen.getByRole('link', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
       hidden: true,
     });
-    expect(link).toHaveAttribute('href', '/data-dictionary/phenotype/human');
+    expect(link).toHaveAttribute('href', '/data-dictionary');
   });
 });

@@ -39,13 +39,9 @@ function HumanStudyDocumentsTable() {
       <div className="card-footer bg-light small">
         Explore human phenotype CRF variables interactively in the{' '}
         {inRouter ? (
-          <Link to="/data-dictionary/phenotype/human">
-            Human Phenotype Data Dictionary
-          </Link>
+          <Link to="/data-dictionary?species=human">Data Dictionary</Link>
         ) : (
-          <a href="/data-dictionary/phenotype/human">
-            Human Phenotype Data Dictionary
-          </a>
+          <a href="/data-dictionary?species=human">Data Dictionary</a>
         )}
         .
       </div>

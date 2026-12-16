@@ -8,6 +8,13 @@ import {
 
 function buildActiveChips(state, datasetsById, categoriesById) {
   const chips = [];
+  if (state?.species && state.species !== 'all') {
+    chips.push({
+      key: 'species',
+      val: '',
+      label: state.species === 'rat' ? 'Species: Rat' : 'Species: Human',
+    });
+  }
   const q = String(state?.q || '').trim();
   if (q) {
     chips.push({ key: 'q', val: '', label: `Search: ${q}` });
@@ -133,6 +140,8 @@ function ActiveFilterChips({
 
 ActiveFilterChips.propTypes = {
   state: PropTypes.shape({
+    species: PropTypes.string,
+    dictType: PropTypes.string,
     q: PropTypes.string,
     cat: PropTypes.arrayOf(PropTypes.string),
     ds: PropTypes.arrayOf(PropTypes.string),

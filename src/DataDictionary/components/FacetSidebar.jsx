@@ -53,23 +53,36 @@ function FacetSidebar({
   const activeState = state || EMPTY_FILTER_STATE;
   const selectedTypes = new Set(activeState.type || []);
   const selectedDs = new Set(activeState.ds || []);
-  const hasAiContext = Boolean(dictionary?.meta?.hasAiContext);
+  const speciesFilter =
+    activeState.species && activeState.species !== 'all'
+      ? activeState.species
+      : null;
 
   const unknownCount = counts?.rel?.unknown || 0;
   const releaseOptions = [
-    { value: '', label: 'Any', count: null },
-    { value: 'all', label: 'Releasable', count: counts?.rel?.all ?? 0 },
-    { value: 'redacted', label: 'Redacted', count: counts?.rel?.redacted ?? 0 },
+    { value: '', label: 'Any', count: null, dotClass: '' },
+    {
+      value: 'all',
+      label: 'Releasable',
+      count: counts?.rel?.all ?? 0,
+      dotClass: 'is-releasable',
+    },
+    {
+      value: 'redacted',
+      label: 'Redacted',
+      count: counts?.rel?.redacted ?? 0,
+      dotClass: 'is-redacted',
+    },
   ];
   if (unknownCount > 0 || activeState.rel === 'unknown') {
     releaseOptions.push({
       value: 'unknown',
       label: 'Unknown',
       count: unknownCount,
+      dotClass: 'is-unknown',
     });
   }
 
-  const aiDisabled = !hasAiContext && !activeState.ai;
   const kindOptions = [
     {
       facet: 'coded',
@@ -77,7 +90,6 @@ function FacetSidebar({
       checked: Boolean(activeState.coded),
       count: counts?.coded ?? 0,
       badge: null,
-      disabled: false,
       title: undefined,
     },
     {
@@ -86,7 +98,6 @@ function FacetSidebar({
       checked: Boolean(activeState.calc),
       count: counts?.calc ?? 0,
       badge: null,
-      disabled: false,
       title: undefined,
     },
     {
@@ -95,15 +106,19 @@ function FacetSidebar({
       checked: Boolean(activeState.ai),
       count: counts?.ai ?? 0,
       badge: 'Experimental',
-      disabled: aiDisabled,
-      title: aiDisabled
-        ? 'No AI-generated context annotations are available in this dataset yet'
-        : undefined,
+      title:
+        'Filter to variables with experimental AI-generated context metadata',
     },
   ];
 
   const dataTypes = getOrderedDataTypes(counts?.type, activeState.type);
-  const datasetsByDomain = groupDatasetsByDomain(dictionary?.datasets);
+  const visibleDatasets = (dictionary?.datasets || []).filter(
+    (ds) =>
+      !speciesFilter ||
+      (ds.species || 'human') === speciesFilter ||
+      selectedDs.has(ds.id),
+  );
+  const datasetsByDomain = groupDatasetsByDomain(visibleDatasets);
   const domains = dictionary?.domains || [];
 
   return (
@@ -127,10 +142,16 @@ function FacetSidebar({
                 checked={(activeState.rel || '') === opt.value}
                 onChange={() => onChangeFilter('rel', opt.value, true)}
               />
+              {opt.dotClass ? (
+                <span
+                  className={`data-dictionary__facet-dot ${opt.dotClass} mr-1`}
+                  aria-hidden="true"
+                />
+              ) : null}
               <span>{opt.label}</span>
             </span>
             {opt.count !== null ? (
-              <span className="data-dictionary__facet-count text-muted">
+              <span className="data-dictionary__facet-count">
                 {opt.count.toLocaleString('en-US')}
               </span>
             ) : null}
@@ -144,26 +165,25 @@ function FacetSidebar({
           <label
             key={opt.facet}
             title={opt.title}
-            className={`data-dictionary__facet-option d-flex align-items-center justify-content-between${opt.disabled ? ' is-disabled' : ''}`}
+            className="data-dictionary__facet-option d-flex align-items-center justify-content-between"
           >
-            <span className="d-flex align-items-center">
+            <span className="d-flex align-items-center flex-wrap">
               <input
                 type="checkbox"
                 className="mr-2"
                 checked={opt.checked}
-                disabled={opt.disabled}
                 onChange={(e) =>
                   onChangeFilter(opt.facet, '1', e.target.checked)
                 }
               />
               <span>{opt.label}</span>
               {opt.badge ? (
-                <span className="badge badge-light border ml-1 data-dictionary__exp-badge">
+                <span className="badge badge-pill ml-1 data-dictionary__exp-badge">
                   {opt.badge}
                 </span>
               ) : null}
             </span>
-            <span className="data-dictionary__facet-count text-muted">
+            <span className="data-dictionary__facet-count">
               {opt.count.toLocaleString('en-US')}
             </span>
           </label>
@@ -187,9 +207,13 @@ function FacetSidebar({
                     onChangeFilter('type', typeName, e.target.checked)
                   }
                 />
+                <span
+                  className={`data-dictionary__facet-dot data-dictionary__facet-dot--${typeName} mr-1`}
+                  aria-hidden="true"
+                />
                 <span>{typeName}</span>
               </span>
-              <span className="data-dictionary__facet-count text-muted">
+              <span className="data-dictionary__facet-count">
                 {count.toLocaleString('en-US')}
               </span>
             </label>
@@ -199,6 +223,11 @@ function FacetSidebar({
 
       <fieldset className="data-dictionary__facet-group mb-0">
         <legend className="data-dictionary__facet-legend">Dataset (CRF)</legend>
+        {visibleDatasets.length === 0 ? (
+          <p className="small text-muted mb-0">
+            No datasets available for this species.
+          </p>
+        ) : null}
         {domains.map((dom) => {
           const domainDatasets = datasetsByDomain.get(dom) || [];
           if (domainDatasets.length === 0) {
@@ -229,12 +258,12 @@ function FacetSidebar({
                   />
                   <span>{dom}</span>
                   {selectedCount > 0 ? (
-                    <span className="badge badge-primary ml-2">
+                    <span className="badge badge-pill badge-primary ml-2">
                       {selectedCount}
                     </span>
                   ) : null}
                 </span>
-                <span className="data-dictionary__facet-count text-muted">
+                <span className="data-dictionary__facet-count">
                   {domainTotal.toLocaleString('en-US')}
                 </span>
               </button>
@@ -268,7 +297,7 @@ function FacetSidebar({
                           />
                           <span>{ds.name}</span>
                         </span>
-                        <span className="data-dictionary__facet-count text-muted">
+                        <span className="data-dictionary__facet-count">
                           {dsCount.toLocaleString('en-US')}
                         </span>
                       </label>
@@ -299,6 +328,8 @@ FacetSidebar.propTypes = {
     ),
   }).isRequired,
   state: PropTypes.shape({
+    species: PropTypes.string,
+    dictType: PropTypes.string,
     ds: PropTypes.arrayOf(PropTypes.string),
     type: PropTypes.arrayOf(PropTypes.string),
     rel: PropTypes.string,

@@ -216,7 +216,7 @@ function App({ history = History }) {
                 <Route path="/exercise-benefits" element={<ExerciseBenefits/>}/>
                 <Route path="/technical-guides/phenotype" element={<Phenotype/>}/>
                 <Route
-                  path="/data-dictionary/phenotype/human"
+                  path="/data-dictionary"
                   element={<DataDictionaryPage />}
                 />
                 <Route path="/citation" element={<Citation/>}/>

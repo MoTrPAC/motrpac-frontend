@@ -8,8 +8,9 @@ import FacetSidebar from '../components/FacetSidebar';
 import { EMPTY_FILTER_STATE } from '../dictionaryFilter';
 
 describe('DictionaryHeader', () => {
-  test('renders title, stats, optional release pill, placeholder notice only when placeholder, and search controls', () => {
+  test('renders title, scope selectors (species & dictionary type), stats, optional release pill, placeholder notice, and search controls', () => {
     const onSearchChange = vi.fn();
+    const onSpeciesChange = vi.fn();
     const { rerender } = render(
       <DictionaryHeader
         meta={{
@@ -24,6 +25,10 @@ describe('DictionaryHeader', () => {
           redacted: 5,
           coded: 8,
         }}
+        species="all"
+        speciesCounts={{ all: 20, human: 20, rat: 0 }}
+        onSpeciesChange={onSpeciesChange}
+        dictType="phenotype"
         searchValue="watts"
         onSearchChange={onSearchChange}
         filtersOpen={false}
@@ -31,11 +36,29 @@ describe('DictionaryHeader', () => {
       />,
     );
     expect(
-      screen.getByRole('heading', { name: /human phenotype data dictionary/i }),
+      screen.getByRole('heading', { name: /^data dictionary$/i }),
     ).toBeInTheDocument();
     expect(screen.getByText('DMAQC 1.07')).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent(/placeholder/i);
     expect(screen.getByText('Redacted')).toBeInTheDocument();
+
+    const bothBtn = screen.getByRole('button', { name: /both/i });
+    const humanBtn = screen.getByRole('button', { name: /human/i });
+    const ratBtn = screen.getByRole('button', { name: /rat/i });
+    expect(bothBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(humanBtn).toHaveAttribute('aria-pressed', 'false');
+    expect(ratBtn).toHaveAttribute('aria-pressed', 'false');
+
+    fireEvent.click(humanBtn);
+    expect(onSpeciesChange).toHaveBeenCalledWith('human');
+    fireEvent.click(ratBtn);
+    expect(onSpeciesChange).toHaveBeenCalledWith('rat');
+
+    const phenotypeBtn = screen.getByRole('button', { name: /^phenotype$/i });
+    const otherBtn = screen.getByRole('button', { name: /^other$/i });
+    expect(phenotypeBtn).toHaveAttribute('aria-pressed', 'true');
+    expect(phenotypeBtn).not.toBeDisabled();
+    expect(otherBtn).toBeDisabled();
 
     fireEvent.click(screen.getByRole('button', { name: /clear search/i }));
     expect(onSearchChange).toHaveBeenCalledWith('');
@@ -190,6 +213,7 @@ describe('CategoryChipBar & ActiveFilterChips', () => {
       <ActiveFilterChips
         state={{
           ...EMPTY_FILTER_STATE,
+          species: 'human',
           q: 'heart',
           cat: ['cpet'],
           ds: ['cpet_ds'],
@@ -212,6 +236,11 @@ describe('CategoryChipBar & ActiveFilterChips', () => {
         onExportCsv={vi.fn()}
       />,
     );
+
+    fireEvent.click(
+      screen.getByRole('button', { name: /remove filter species: human/i }),
+    );
+    expect(onRemoveChip).toHaveBeenCalledWith('species', '');
 
     fireEvent.click(
       screen.getByRole('button', { name: /remove filter search: heart/i }),
@@ -293,7 +322,7 @@ describe('FacetSidebar', () => {
     ai: 0,
   };
 
-  test('renders Releasable/Redacted radios, shows disabled AI checkbox when hasAiContext=false, and toggles domain accordions', () => {
+  test('renders Releasable/Redacted radios, keeps AI checkbox enabled even when hasAiContext=false, and toggles domain accordions', () => {
     const onToggleDomain = vi.fn();
     const onChangeFilter = vi.fn();
     const { rerender } = render(
@@ -312,7 +341,9 @@ describe('FacetSidebar', () => {
     const aiCheckbox = screen.getByLabelText(/ai-generated context/i);
     expect(aiCheckbox).toBeInTheDocument();
     expect(aiCheckbox).not.toBeChecked();
-    expect(aiCheckbox).toBeDisabled();
+    expect(aiCheckbox).not.toBeDisabled();
+    fireEvent.click(aiCheckbox);
+    expect(onChangeFilter).toHaveBeenCalledWith('ai', '1', true);
     expect(screen.queryByLabelText(/unknown/i)).not.toBeInTheDocument();
 
     fireEvent.click(

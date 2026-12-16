@@ -16,12 +16,12 @@ describe('Data Dictionary Data Hub integration', () => {
     vi.clearAllMocks();
     vi.stubEnv('VITE_DATA_DICTIONARY_ENDPOINT', '');
     clearDictionaryCache();
-    window.history.replaceState(null, '', '/data-dictionary/phenotype/human');
+    window.history.replaceState(null, '', '/data-dictionary');
   });
 
   afterEach(() => vi.unstubAllEnvs());
 
-  test('renders public /data-dictionary/phenotype/human route in unauthenticated App without Auth0 redirect', async () => {
+  test('renders public /data-dictionary route in unauthenticated App without Auth0 redirect', async () => {
     const store = configureStore();
     render(
       <Provider store={store}>
@@ -31,7 +31,7 @@ describe('Data Dictionary Data Hub integration', () => {
 
     expect(
       await screen.findByRole('heading', {
-        name: /human phenotype data dictionary/i,
+        name: /^data dictionary$/i,
       }),
     ).toBeInTheDocument();
     expect(screen.queryByTestId('mock-navigate')).not.toBeInTheDocument();
@@ -41,22 +41,19 @@ describe('Data Dictionary Data Hub integration', () => {
   test('PageTracker fires once on public route entry and does not refire on in-page filter/selection', async () => {
     render(
       <MemoryRouter
-        initialEntries={['/data-dictionary/phenotype/human']}
+        initialEntries={['/data-dictionary']}
         future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
       >
         <Routes>
           <Route element={<PageTracker />}>
-            <Route
-              path="/data-dictionary/phenotype/human"
-              element={<DataDictionaryPage />}
-            />
+            <Route path="/data-dictionary" element={<DataDictionaryPage />} />
           </Route>
         </Routes>
       </MemoryRouter>,
     );
 
     await screen.findByRole('heading', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
     expect(gtag).toHaveBeenCalledTimes(1);
 
@@ -65,7 +62,7 @@ describe('Data Dictionary Data Hub integration', () => {
     expect(gtag).toHaveBeenCalledTimes(1);
   });
 
-  test('HumanStudyDocumentsTable links to /data-dictionary/phenotype/human inside Router and standalone', () => {
+  test('HumanStudyDocumentsTable links to /data-dictionary?species=human inside Router and standalone', () => {
     const { unmount } = render(
       <MemoryRouter
         future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
@@ -74,21 +71,21 @@ describe('Data Dictionary Data Hub integration', () => {
       </MemoryRouter>,
     );
     const routerLink = screen.getByRole('link', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
     expect(routerLink).toHaveAttribute(
       'href',
-      '/data-dictionary/phenotype/human',
+      '/data-dictionary?species=human',
     );
     unmount();
 
     render(<HumanStudyDocumentsTable />);
     const standaloneLink = screen.getByRole('link', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
     expect(standaloneLink).toHaveAttribute(
       'href',
-      '/data-dictionary/phenotype/human',
+      '/data-dictionary?species=human',
     );
   });
 });

@@ -294,36 +294,36 @@ describe('StudyCollectionCard - released but not served by the Data Hub', () => 
   });
 });
 
-describe('StudyCollectionCard - Human Phenotype Data Dictionary link', () => {
+describe('StudyCollectionCard - Data Dictionary link', () => {
   const humanPrecovid = studyDataCards.find((s) => s.code === 'human-precovid-sed-adu');
 
-  test('renders a Human Phenotype Data Dictionary link in Restricted human phenotype cell (external user)', () => {
+  test('renders a Data Dictionary link in Restricted human phenotype cell (external user)', () => {
     render(<StudyCollectionCard study={humanPrecovid} userType="external" />);
 
     const link = screen.getByRole('link', {
-      name: /human phenotype data dictionary/i,
+      name: /browse data dictionary/i,
     });
-    expect(link).toHaveAttribute('href', '/data-dictionary/phenotype/human');
+    expect(link).toHaveAttribute('href', '/data-dictionary?species=human');
   });
 
-  test('renders a Human Phenotype Data Dictionary link in populated human phenotype cell (internal user)', () => {
+  test('renders a Data Dictionary link in populated human phenotype cell (internal user)', () => {
     render(<StudyCollectionCard study={humanPrecovid} userType="internal" />);
 
     const link = screen.getByRole('link', {
-      name: /human phenotype data dictionary/i,
+      name: /browse data dictionary/i,
     });
-    expect(link).toHaveAttribute('href', '/data-dictionary/phenotype/human');
+    expect(link).toHaveAttribute('href', '/data-dictionary?species=human');
   });
 
-  test('never renders the Human Phenotype Data Dictionary link for rat studies', () => {
+  test('never renders the Data Dictionary link for rat studies', () => {
     render(<StudyCollectionCard study={ratTraining06} userType="internal" />);
 
     expect(
-      screen.queryByRole('link', { name: /human phenotype data dictionary/i }),
+      screen.queryByRole('link', { name: /browse data dictionary/i }),
     ).not.toBeInTheDocument();
   });
 
-  test('never renders the Human Phenotype Data Dictionary link when human phenotype is Pending', () => {
+  test('never renders the Data Dictionary link when human phenotype is Pending', () => {
     const humanPendingPhenotype = {
       ...humanPrecovid,
       dataTypes: { ...humanPrecovid.dataTypes, phenotype: [] },
@@ -331,7 +331,7 @@ describe('StudyCollectionCard - Human Phenotype Data Dictionary link', () => {
     render(<StudyCollectionCard study={humanPendingPhenotype} userType="internal" />);
 
     expect(
-      screen.queryByRole('link', { name: /human phenotype data dictionary/i }),
+      screen.queryByRole('link', { name: /browse data dictionary/i }),
     ).not.toBeInTheDocument();
   });
 });

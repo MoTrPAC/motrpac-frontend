@@ -57,6 +57,29 @@ function extractRawDatasetsAndVariables(payload) {
   return { rawDatasets, rawVariables };
 }
 
+function normalizeSpecies(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'rat' || normalized === 'rats') {
+    return 'rat';
+  }
+  if (normalized === 'human' || normalized === 'humans') {
+    return 'human';
+  }
+  return 'human';
+}
+
+function normalizeDictType(value) {
+  const normalized = String(value ?? '')
+    .trim()
+    .toLowerCase();
+  if (!normalized || normalized === 'phenotype') {
+    return 'phenotype';
+  }
+  return 'other';
+}
+
 function normalizeRelease(value) {
   const normalized = String(value ?? '')
     .trim()
@@ -298,6 +321,15 @@ export function normalizeDictionaryResponse(
   const { rawDatasets, rawVariables } = extractRawDatasetsAndVariables(payload);
   const taxDatasets = taxonomy?.datasets || {};
 
+  const defaultSpecies = normalizeSpecies(
+    payload?.meta?.species ?? payload?.studies?.[0]?.species ?? 'human',
+  );
+  const defaultDictType = normalizeDictType(
+    payload?.meta?.dictionary_type ??
+      payload?.studies?.[0]?.dictionary_type ??
+      'phenotype',
+  );
+
   const datasets = [];
   const datasetById = new Map();
 
@@ -319,6 +351,12 @@ export function normalizeDictionaryResponse(
       name,
       domain,
       data_category,
+      species: rawDs?.species
+        ? normalizeSpecies(rawDs.species)
+        : defaultSpecies,
+      dictionary_type: rawDs?.dictionary_type
+        ? normalizeDictType(rawDs.dictionary_type)
+        : defaultDictType,
       versions,
       studyLabel: rawDs?.studyLabel ?? rawDs?.study_label ?? null,
       variable_count: 0,
@@ -337,6 +375,8 @@ export function normalizeDictionaryResponse(
       ensureDataset({
         id: dsId,
         name: v?.data_set_name ? String(v.data_set_name).trim() : dsId,
+        species: v?.species,
+        dictionary_type: v?.dictionary_type,
       });
     }
   });
@@ -413,6 +453,13 @@ export function normalizeDictionaryResponse(
       .join(' ')
       .toLowerCase();
 
+    const _species = v?.species
+      ? normalizeSpecies(v.species)
+      : dsObj?.species || defaultSpecies;
+    const _dictType = v?.dictionary_type
+      ? normalizeDictType(v.dictionary_type)
+      : dsObj?.dictionary_type || defaultDictType;
+
     return {
       id,
       name,
@@ -429,6 +476,8 @@ export function normalizeDictionaryResponse(
       range,
       dataset_count: datasetsPerVarName.get(name)?.size || 1,
       ai,
+      _species,
+      _dictType,
       _cat,
       _hay,
       _name,

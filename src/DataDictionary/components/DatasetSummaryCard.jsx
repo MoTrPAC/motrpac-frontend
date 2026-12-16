@@ -31,7 +31,7 @@ function DatasetSummaryCard({ dataset = null, category = null }) {
             {dataset.name}
           </h2>
           {categoryLabel ? (
-            <span className="badge badge-light border data-dictionary__ds-cat">
+            <span className="badge badge-pill data-dictionary__ds-cat">
               {categoryLabel}
             </span>
           ) : null}
@@ -50,7 +50,7 @@ function DatasetSummaryCard({ dataset = null, category = null }) {
             <dt className="data-dictionary__ds-metric-label text-muted small">
               Releasable
             </dt>
-            <dd className="data-dictionary__ds-metric-value font-weight-bold mb-0">
+            <dd className="data-dictionary__ds-metric-value data-dictionary__ds-metric-value--releasable font-weight-bold mb-0">
               {`${releasable.toLocaleString('en-US')} (${releasablePct}%)`}
             </dd>
           </div>
@@ -58,7 +58,7 @@ function DatasetSummaryCard({ dataset = null, category = null }) {
             <dt className="data-dictionary__ds-metric-label text-muted small">
               Redacted
             </dt>
-            <dd className="data-dictionary__ds-metric-value font-weight-bold mb-0">
+            <dd className="data-dictionary__ds-metric-value data-dictionary__ds-metric-value--redacted font-weight-bold mb-0">
               {redacted.toLocaleString('en-US')}
             </dd>
           </div>

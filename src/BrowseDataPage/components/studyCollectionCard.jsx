@@ -76,18 +76,19 @@ VersionSeries.propTypes = {
 function HumanPhenotypeDictionaryLink() {
   const inRouter = useInRouterContext();
   const className = 'small';
-  const label = 'Browse Human Phenotype Data Dictionary';
+  const label = 'Browse Data Dictionary';
+  const target = '/data-dictionary?species=human';
 
   if (inRouter) {
     return (
-      <Link to="/data-dictionary/phenotype/human" className={className}>
+      <Link to={target} className={className}>
         {label}
       </Link>
     );
   }
 
   return (
-    <a href="/data-dictionary/phenotype/human" className={className}>
+    <a href={target} className={className}>
       {label}
     </a>
   );

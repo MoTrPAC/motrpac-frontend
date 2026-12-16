@@ -20,7 +20,7 @@ vi.mock('../../lib/api/dataDictionaryService', async () => {
 
 const mockDict = service.normalizeDictionaryResponse(mockRaw, taxonomy);
 
-function renderPage(initialEntry = '/data-dictionary/phenotype/human') {
+function renderPage(initialEntry = '/data-dictionary') {
   return render(
     <MemoryRouter
       initialEntries={[initialEntry]}
@@ -33,7 +33,7 @@ function renderPage(initialEntry = '/data-dictionary/phenotype/human') {
 
 describe('DataDictionaryPage', () => {
   beforeEach(() => {
-    window.history.replaceState(null, '', '/data-dictionary/phenotype/human');
+    window.history.replaceState(null, '', '/data-dictionary');
     service.fetchHumanPhenotypeDictionary.mockResolvedValue({
       ...mockDict,
       meta: { ...mockDict.meta, isPlaceholder: true },
@@ -50,12 +50,22 @@ describe('DataDictionaryPage', () => {
     renderPage();
 
     await screen.findByRole('heading', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
 
     fireEvent.click(screen.getByLabelText(/redacted/i));
     expect(replaceSpy).toHaveBeenCalled();
     expect(replaceSpy.mock.calls.at(-1)[2]).toContain('rel=redacted');
+
+    // Switch species scope to Rat and back to Both
+    fireEvent.click(screen.getByRole('button', { name: /rat/i }));
+    expect(replaceSpy.mock.calls.at(-1)[2]).toContain('species=rat');
+    expect(
+      screen.getByText(/no rat phenotype variables are currently available/i),
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: /both/i }));
+    expect(replaceSpy.mock.calls.at(-1)[2]).not.toContain('species=');
 
     fireEvent.keyDown(document, { key: 'ArrowDown' });
     expect(
@@ -102,9 +112,7 @@ describe('DataDictionaryPage', () => {
       variables: manyVars,
     });
 
-    renderPage(
-      '/data-dictionary/phenotype/human?v=1rm_assessment_test/var_160',
-    );
+    renderPage('/data-dictionary?v=1rm_assessment_test/var_160');
 
     await screen.findByText('Variable 160');
     expect(
@@ -128,7 +136,7 @@ describe('DataDictionaryPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: /retry/i }));
     await screen.findByRole('heading', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
     expect(service.fetchHumanPhenotypeDictionary).toHaveBeenLastCalledWith({
       forceRefresh: true,
@@ -147,7 +155,7 @@ describe('DataDictionaryPage', () => {
     render(
       <React.StrictMode>
         <MemoryRouter
-          initialEntries={['/data-dictionary/phenotype/human']}
+          initialEntries={['/data-dictionary']}
           future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
         >
           <DataDictionaryPage />
@@ -180,11 +188,11 @@ describe('DataDictionaryPage', () => {
     });
 
     await screen.findByRole('heading', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
 
     const searchInput = screen.getByRole('searchbox', {
-      name: /search phenotype variables/i,
+      name: /search data dictionary variables/i,
     });
     const selectSpy = vi.spyOn(searchInput, 'select');
     fireEvent.keyDown(document, { key: '/' });
@@ -216,11 +224,11 @@ describe('DataDictionaryPage', () => {
   test('supports j/k/ArrowUp shortcuts, ArrowDown in search, and Escape closing mobile filters drawer', async () => {
     renderPage();
     await screen.findByRole('heading', {
-      name: /human phenotype data dictionary/i,
+      name: /^data dictionary$/i,
     });
 
     const searchInput = screen.getByRole('searchbox', {
-      name: /search phenotype variables/i,
+      name: /search data dictionary variables/i,
     });
 
     // j/k inside search input should not trigger row selection
@@ -295,7 +303,7 @@ describe('DataDictionaryPage', () => {
     try {
       renderPage();
       await screen.findByRole('heading', {
-        name: /human phenotype data dictionary/i,
+        name: /^data dictionary$/i,
       });
 
       // No DatasetSummaryCard when ds filter is empty
@@ -398,12 +406,12 @@ describe('DataDictionaryPage', () => {
       variables: manyVars,
     });
 
-    renderPage('/data-dictionary/phenotype/human?q=Variable');
+    renderPage('/data-dictionary?q=Variable');
     await screen.findByText('var_0');
     expect(screen.queryByText('var_160')).not.toBeInTheDocument();
 
     const searchInput = screen.getByRole('searchbox', {
-      name: /search phenotype variables/i,
+      name: /search data dictionary variables/i,
     });
     expect(searchInput).toHaveValue('Variable');
 

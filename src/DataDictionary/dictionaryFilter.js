@@ -26,7 +26,20 @@ export const RELEASE_META = {
   },
 };
 
+export const SPECIES_OPTIONS = [
+  { id: 'all', label: 'Both' },
+  { id: 'human', label: 'Human' },
+  { id: 'rat', label: 'Rat' },
+];
+
+export const DICT_TYPE_OPTIONS = [
+  { id: 'phenotype', label: 'Phenotype', available: true },
+  { id: 'other', label: 'Other', available: false },
+];
+
 export const EMPTY_FILTER_STATE = {
+  species: 'all',
+  dictType: 'phenotype',
   q: '',
   cat: [],
   ds: [],
@@ -39,6 +52,7 @@ export const EMPTY_FILTER_STATE = {
 };
 
 const VALID_RELEASES = new Set(Object.keys(RELEASE_META));
+const VALID_SPECIES = new Set(['human', 'rat']);
 
 function escapeRegExp(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -76,6 +90,7 @@ export function hasActiveFilters(state = EMPTY_FILTER_STATE) {
     return false;
   }
   return Boolean(
+    (state.species && state.species !== 'all') ||
     String(state.q || '').trim() ||
     state.cat?.length ||
     state.ds?.length ||
@@ -99,6 +114,12 @@ export function parseFilterState(search, dictionary) {
     ? new Set(dictionary.variables.map((v) => v.id))
     : null;
 
+  const speciesRaw = String(params.get('species') || '')
+    .trim()
+    .toLowerCase();
+  const species = VALID_SPECIES.has(speciesRaw) ? speciesRaw : 'all';
+  const dictType = 'phenotype';
+
   const q = String(params.get('q') || '').trim();
   const cat = parseMultiParam(params, 'cat', validCats);
   const ds = parseMultiParam(params, 'ds', validDs);
@@ -113,11 +134,14 @@ export function parseFilterState(search, dictionary) {
   const vRaw = String(params.get('v') || '').trim();
   const v = vRaw && (!validVars || validVars.has(vRaw)) ? vRaw : '';
 
-  return { q, cat, ds, type, rel, calc, coded, ai, v };
+  return { species, dictType, q, cat, ds, type, rel, calc, coded, ai, v };
 }
 
 export function serializeFilterState(state = EMPTY_FILTER_STATE) {
   const params = new URLSearchParams();
+  if (state?.species && VALID_SPECIES.has(state.species)) {
+    params.set('species', state.species);
+  }
   const q = String(state?.q || '').trim();
   if (q) {
     params.set('q', q);
@@ -206,6 +230,12 @@ export function filterVariables(
   { skipFacet } = {},
 ) {
   const activeState = state || EMPTY_FILTER_STATE;
+  const species =
+    skipFacet !== 'species' &&
+    activeState.species &&
+    activeState.species !== 'all'
+      ? activeState.species
+      : '';
   const catSet =
     skipFacet !== 'cat' && activeState.cat?.length
       ? new Set(activeState.cat.map((c) => c.toLowerCase()))
@@ -225,6 +255,9 @@ export function filterVariables(
   const tokens = skipFacet !== 'q' ? tokenizeQuery(activeState.q) : [];
 
   return variables.filter((v) => {
+    if (species && (v._species || 'human') !== species) {
+      return false;
+    }
     if (catSet) {
       const cat = String(v._cat ?? v.data_category ?? '').toLowerCase();
       if (!catSet.has(cat)) {
@@ -340,6 +373,9 @@ function countBy(items, getKey) {
 }
 
 export function computeFacetCounts(variables = [], state = EMPTY_FILTER_STATE) {
+  const speciesVars = filterVariables(variables, state, {
+    skipFacet: 'species',
+  });
   const catVars = filterVariables(variables, state, { skipFacet: 'cat' });
   const dsVars = filterVariables(variables, state, { skipFacet: 'ds' });
   const typeVars = filterVariables(variables, state, { skipFacet: 'type' });
@@ -347,6 +383,16 @@ export function computeFacetCounts(variables = [], state = EMPTY_FILTER_STATE) {
   const calcVars = filterVariables(variables, state, { skipFacet: 'calc' });
   const codedVars = filterVariables(variables, state, { skipFacet: 'coded' });
   const aiVars = filterVariables(variables, state, { skipFacet: 'ai' });
+
+  const species = { all: speciesVars.length, human: 0, rat: 0 };
+  for (let i = 0; i < speciesVars.length; i += 1) {
+    const sp = speciesVars[i]._species || 'human';
+    if (sp === 'rat') {
+      species.rat += 1;
+    } else {
+      species.human += 1;
+    }
+  }
 
   const rel = { all: 0, redacted: 0, unknown: 0 };
   for (let i = 0; i < relVars.length; i += 1) {
@@ -357,6 +403,7 @@ export function computeFacetCounts(variables = [], state = EMPTY_FILTER_STATE) {
   }
 
   return {
+    species,
     cat: countBy(catVars, (v) =>
       String(v._cat ?? v.data_category ?? '').toLowerCase(),
     ),

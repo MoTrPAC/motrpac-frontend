@@ -41,18 +41,22 @@ function VariableTable({
   tokens = [],
   datasetsById = new Map(),
   categoriesById = new Map(),
+  species = 'all',
   hasFilters = false,
   onClearFilters,
 }) {
   if (!variables || variables.length === 0) {
+    const emptyMessage =
+      species === 'rat'
+        ? 'No rat phenotype variables are currently available in this data dictionary.'
+        : 'No variables match your current filters.';
+
     return (
       <div
         role="status"
         className="data-dictionary__empty card card-body text-center py-5"
       >
-        <p className="mb-2 text-muted">
-          No variables match your current filters.
-        </p>
+        <p className="mb-2 text-muted">{emptyMessage}</p>
         {hasFilters && onClearFilters ? (
           <div>
             <button
@@ -130,12 +134,12 @@ function VariableTable({
                         </code>
                       </button>
                       {v.calculated ? (
-                        <span className="badge badge-light border data-dictionary__tag ml-1">
+                        <span className="badge badge-pill data-dictionary__tag data-dictionary__tag--calc ml-1">
                           calc
                         </span>
                       ) : null}
                       {v.ai ? (
-                        <span className="badge badge-info data-dictionary__tag data-dictionary__tag--ai ml-1">
+                        <span className="badge badge-pill data-dictionary__tag data-dictionary__tag--ai ml-1">
                           AI
                         </span>
                       ) : null}
@@ -147,7 +151,7 @@ function VariableTable({
                       <HighlightedText text={v.label || '—'} tokens={tokens} />
                     </span>
                     {codedCount > 0 ? (
-                      <span className="badge badge-light border data-dictionary__coded-badge ml-2">
+                      <span className="badge badge-pill data-dictionary__coded-badge ml-2">
                         {codedCount} {codedCount === 1 ? 'code' : 'codes'}
                       </span>
                     ) : null}
@@ -155,7 +159,7 @@ function VariableTable({
 
                   <td className="data-dictionary__cell data-dictionary__cell--context">
                     {catLabel ? (
-                      <span className="data-dictionary__cell-cat text-muted small d-block">
+                      <span className="data-dictionary__cell-cat small d-block">
                         {catLabel}
                       </span>
                     ) : null}
@@ -163,14 +167,20 @@ function VariableTable({
                   </td>
 
                   <td className="data-dictionary__cell data-dictionary__cell--type">
-                    <span className="text-monospace small data-dictionary__type">
-                      {v.data_type || '—'}
-                    </span>
+                    {v.data_type ? (
+                      <span
+                        className={`badge badge-pill text-monospace data-dictionary__type-badge data-dictionary__type-badge--${v.data_type}`}
+                      >
+                        {v.data_type}
+                      </span>
+                    ) : (
+                      <span className="text-muted small">—</span>
+                    )}
                   </td>
 
                   <td className="data-dictionary__cell data-dictionary__cell--release">
                     <span
-                      className={`badge data-dictionary__rel-badge ${rel.badgeClass}`}
+                      className={`badge badge-pill data-dictionary__rel-badge ${rel.badgeClass}`}
                       title={rel.tooltip || undefined}
                     >
                       {rel.short}
@@ -226,6 +236,7 @@ VariableTable.propTypes = {
   tokens: PropTypes.arrayOf(PropTypes.string),
   datasetsById: PropTypes.instanceOf(Map),
   categoriesById: PropTypes.instanceOf(Map),
+  species: PropTypes.string,
   hasFilters: PropTypes.bool,
   onClearFilters: PropTypes.func,
 };

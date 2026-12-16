@@ -109,9 +109,13 @@ describe('VariableTable', () => {
       />,
     );
     expect(screen.getByText('(WU 0)').tagName).toBe('MARK');
-    expect(screen.getByText('calc')).toBeInTheDocument();
-    expect(screen.getByText('AI')).toBeInTheDocument();
-    expect(screen.getByText('1 code')).toBeInTheDocument();
+    expect(screen.getByText('calc')).toHaveClass('badge-pill');
+    expect(screen.getByText('AI')).toHaveClass('badge-pill');
+    expect(screen.getByText('1 code')).toHaveClass('badge-pill');
+    expect(screen.getByText('numeric')).toHaveClass(
+      'badge-pill',
+      'data-dictionary__type-badge--numeric',
+    );
     fireEvent.click(screen.getByRole('button', { name: /show 1 more/i }));
     expect(onShowMore).toHaveBeenCalledTimes(1);
 
@@ -153,6 +157,25 @@ describe('VariableTable', () => {
     expect(screen.getByText(/no variables match/i)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /clear filters/i }));
     expect(onClearFilters).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <VariableTable
+        variables={[]}
+        visibleLimit={150}
+        onShowMore={onShowMore}
+        selectedId=""
+        onSelect={onSelect}
+        tokens={[]}
+        datasetsById={new Map()}
+        categoriesById={new Map()}
+        species="rat"
+        hasFilters={true}
+        onClearFilters={onClearFilters}
+      />,
+    );
+    expect(
+      screen.getByText(/no rat phenotype variables are currently available/i),
+    ).toBeInTheDocument();
 
     rerender(
       <VariableTable
@@ -263,7 +286,7 @@ describe('VariableDetailPanel', () => {
         onSelectVariable={onSelectVariable}
         onSelectCategory={vi.fn()}
         onSelectDataset={vi.fn()}
-        shareUrl="https://motrpac-data.org/data-dictionary/phenotype/human?v=1rm_assessment_test/d_visit"
+        shareUrl="https://motrpac-data.org/data-dictionary?v=1rm_assessment_test/d_visit"
       />,
     );
     expect(
@@ -310,7 +333,7 @@ describe('VariableDetailPanel', () => {
         onSelectVariable={vi.fn()}
         onSelectCategory={vi.fn()}
         onSelectDataset={vi.fn()}
-        shareUrl="https://motrpac-data.org/data-dictionary/phenotype/human?v=1rm_assessment_test/v2"
+        shareUrl="https://motrpac-data.org/data-dictionary?v=1rm_assessment_test/v2"
       />,
     );
     const copyBtn = screen.getByRole('button', {
@@ -345,7 +368,7 @@ describe('VariableDetailPanel', () => {
         onSelectVariable={vi.fn()}
         onSelectCategory={vi.fn()}
         onSelectDataset={vi.fn()}
-        shareUrl="https://motrpac-data.org/data-dictionary/phenotype/human?v=1rm_assessment_test/v2"
+        shareUrl="https://motrpac-data.org/data-dictionary?v=1rm_assessment_test/v2"
       />,
     );
     await act(async () => {
@@ -354,7 +377,7 @@ describe('VariableDetailPanel', () => {
       );
     });
     expect(writeText).toHaveBeenCalledWith(
-      'https://motrpac-data.org/data-dictionary/phenotype/human?v=1rm_assessment_test/v2',
+      'https://motrpac-data.org/data-dictionary?v=1rm_assessment_test/v2',
     );
     expect(screen.getByText('Copied')).toBeInTheDocument();
 
@@ -413,7 +436,7 @@ describe('VariableDetailPanel', () => {
         onSelectVariable={onSelectVariable}
         onSelectCategory={onSelectCategory}
         onSelectDataset={onSelectDataset}
-        shareUrl="https://motrpac-data.org/data-dictionary/phenotype/human?v=1rm_assessment_test/d_visit"
+        shareUrl="https://motrpac-data.org/data-dictionary?v=1rm_assessment_test/d_visit"
       />,
     );
 

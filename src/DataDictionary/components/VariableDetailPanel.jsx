@@ -131,7 +131,12 @@ function VariableDetailPanel({
         ? [ai.shared_with]
         : []
     : [];
-  const otherSharedIds = sharedIds.filter((id) => id && id !== variable.id);
+  const otherSharedIds = sharedIds.filter(
+    (id) =>
+      id &&
+      id !== variable.id &&
+      (!variablesById || variablesById.size === 0 || variablesById.has(id)),
+  );
 
   const varVersions = Array.isArray(variable.versions) ? variable.versions : [];
   const dsVersions = Array.isArray(dataset?.versions) ? dataset.versions : [];
@@ -203,18 +208,20 @@ function VariableDetailPanel({
 
           <div className="d-flex flex-wrap align-items-center">
             {variable.data_type ? (
-              <span className="badge badge-light border mr-1 mb-1">
+              <span
+                className={`badge badge-pill text-monospace mr-1 mb-1 data-dictionary__type-badge data-dictionary__type-badge--${variable.data_type}`}
+              >
                 {variable.data_type}
               </span>
             ) : null}
             <span
-              className={`badge mr-1 mb-1 data-dictionary__rel-badge ${rel.badgeClass}`}
+              className={`badge badge-pill mr-1 mb-1 data-dictionary__rel-badge ${rel.badgeClass}`}
               title={rel.tooltip || undefined}
             >
               {rel.short}
             </span>
             {variable.calculated ? (
-              <span className="badge badge-light border mr-1 mb-1">
+              <span className="badge badge-pill mr-1 mb-1 data-dictionary__tag data-dictionary__tag--calc">
                 Calculated / derived
               </span>
             ) : null}
@@ -227,12 +234,12 @@ function VariableDetailPanel({
             className="data-dictionary__ai-box alert alert-light border mb-3"
           >
             <div className="d-flex flex-wrap align-items-center justify-content-between mb-2">
-              <span className="badge badge-info data-dictionary__ai-badge">
+              <span className="badge badge-pill data-dictionary__ai-badge">
                 Experimental &middot; AI-generated context
               </span>
               {ai.confidence ? (
                 <span
-                  className="badge badge-light border data-dictionary__ai-confidence"
+                  className="badge badge-pill data-dictionary__ai-confidence"
                   title={`Model confidence: ${ai.confidence}`}
                 >
                   Confidence: {ai.confidence}
@@ -288,7 +295,11 @@ function VariableDetailPanel({
               <tbody>
                 {codedValues.map((item, idx) => (
                   <tr key={`${item.code}-${idx}`}>
-                    <td className="text-monospace">{item.code}</td>
+                    <td>
+                      <span className="badge badge-pill text-monospace data-dictionary__code-pill">
+                        {item.code}
+                      </span>
+                    </td>
                     <td>{item.label}</td>
                   </tr>
                 ))}
@@ -337,7 +348,7 @@ function VariableDetailPanel({
             <dd className="col-7 mb-1">
               {varVersions.length > 0 ? varVersions.join(', ') : '—'}
               {showAddedVersion ? (
-                <span className="badge badge-info ml-2">
+                <span className="badge badge-pill data-dictionary__version-badge ml-2">
                   added in {varVersions[0]}
                 </span>
               ) : null}

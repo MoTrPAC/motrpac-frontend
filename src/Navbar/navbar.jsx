@@ -225,11 +225,8 @@ export function Navbar({
                   <Link to="/search" className="dropdown-item">
                     Browse Results
                   </Link>
-                  <Link
-                    to="/data-dictionary/phenotype/human"
-                    className="dropdown-item"
-                  >
-                    Human Phenotype Data Dictionary
+                  <Link to="/data-dictionary" className="dropdown-item">
+                    Data Dictionary
                   </Link>
                   <Link
                     id="reg_user"

@@ -46,6 +46,12 @@ describe('constants and hasActiveFilters', () => {
       hasActiveFilters({ ...EMPTY_FILTER_STATE, v: dict.variables[0].id }),
     ).toBe(false);
     expect(hasActiveFilters({ ...EMPTY_FILTER_STATE, q: '   ' })).toBe(false);
+    expect(hasActiveFilters({ ...EMPTY_FILTER_STATE, species: 'human' })).toBe(
+      true,
+    );
+    expect(hasActiveFilters({ ...EMPTY_FILTER_STATE, species: 'rat' })).toBe(
+      true,
+    );
     expect(hasActiveFilters({ ...EMPTY_FILTER_STATE, q: 'bp' })).toBe(true);
     expect(
       hasActiveFilters({ ...EMPTY_FILTER_STATE, cat: [dict.categories[0].id] }),
@@ -69,10 +75,12 @@ describe('URL state parsing and serialization', () => {
     const validCat = dict.categories[0].id;
     const validVar = dict.variables[0].id;
     const state = parseFilterState(
-      `?q=watts&cat=${validCat},bogus&ds=${validDs},missing&type=numeric&rel=redacted&calc=1&coded=1&ai=1&v=${encodeURIComponent(validVar)}`,
+      `?species=human&q=watts&cat=${validCat},bogus&ds=${validDs},missing&type=numeric&rel=redacted&calc=1&coded=1&ai=1&v=${encodeURIComponent(validVar)}`,
       dict,
     );
     expect(state).toEqual({
+      species: 'human',
+      dictType: 'phenotype',
       q: 'watts',
       cat: [validCat],
       ds: [validDs],
@@ -84,14 +92,17 @@ describe('URL state parsing and serialization', () => {
       v: validVar,
     });
     const serialized = serializeFilterState(state);
+    expect(serialized).toContain('species=human');
     expect(serialized).toContain(`cat=${validCat}`);
     expect(serialized).toContain(`v=${validVar}`);
     expect(serialized).not.toContain('%2F');
     expect(serialized).not.toContain('%2C');
     expect(serializeFilterState(EMPTY_FILTER_STATE)).toBe('');
     expect(
-      parseFilterState('?rel=invalid&v=nonexistent/x', dict),
+      parseFilterState('?species=invalid&rel=invalid&v=nonexistent/x', dict),
     ).toMatchObject({
+      species: 'all',
+      dictType: 'phenotype',
       rel: '',
       v: '',
     });
@@ -277,6 +288,32 @@ describe('cross-facet counts and filtering', () => {
     });
     expect(aiVars.length).toBeGreaterThan(0);
     expect(aiVars.every((v) => v.ai !== null)).toBe(true);
+  });
+
+  test('filters by species (all, human, rat) and computes species facet counts', () => {
+    const mixed = [
+      { ...dict.variables[0], id: 'h/v1', _species: 'human' },
+      { ...dict.variables[1], id: 'r/v2', _species: 'rat' },
+    ];
+    expect(
+      filterVariables(mixed, { ...EMPTY_FILTER_STATE, species: 'all' }),
+    ).toHaveLength(2);
+    expect(
+      filterVariables(mixed, { ...EMPTY_FILTER_STATE, species: 'human' }).map(
+        (v) => v.id,
+      ),
+    ).toEqual(['h/v1']);
+    expect(
+      filterVariables(mixed, { ...EMPTY_FILTER_STATE, species: 'rat' }).map(
+        (v) => v.id,
+      ),
+    ).toEqual(['r/v2']);
+
+    const counts = computeFacetCounts(mixed, {
+      ...EMPTY_FILTER_STATE,
+      species: 'rat',
+    });
+    expect(counts.species).toEqual({ all: 2, human: 1, rat: 1 });
   });
 });
 

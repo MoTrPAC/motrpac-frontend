@@ -277,6 +277,46 @@ describe('normalizeDictionaryResponse', () => {
       ],
     });
   });
+
+  test('normalizes dataset and variable species (human/rat) and dictionary_type', () => {
+    const raw = {
+      datasets: [
+        { id: 'demographics', name: 'Demographics', species: 'Human' },
+        { id: 'rat_body_weight', name: 'Rat Body Weight', species: 'Rat' },
+      ],
+      variables: [
+        {
+          name: 'age',
+          dataset: 'demographics',
+          label: 'Age',
+          data_type: 'numeric',
+          release: 'all',
+        },
+        {
+          name: 'weight_g',
+          dataset: 'rat_body_weight',
+          label: 'Body weight (g)',
+          data_type: 'numeric',
+          release: 'all',
+        },
+      ],
+    };
+
+    const dict = normalizeDictionaryResponse(raw, taxonomy);
+
+    expect(dict.datasets[0]).toMatchObject({
+      id: 'demographics',
+      species: 'human',
+      dictionary_type: 'phenotype',
+    });
+    expect(dict.datasets[1]).toMatchObject({
+      id: 'rat_body_weight',
+      species: 'rat',
+      dictionary_type: 'phenotype',
+    });
+    expect(dict.variables[0]._species).toBe('human');
+    expect(dict.variables[1]._species).toBe('rat');
+  });
 });
 
 describe('fetchHumanPhenotypeDictionary', () => {
