@@ -24,9 +24,14 @@ import { INTERNAL, REVIEWER, reviewerSeesFile } from './userAccess';
  * put here deliberately, and static analysis has nothing left to flag.
  */
 const LOADERS = new Map(Object.entries({
+  'quant-id/rat-training-06/c3.1': () => import('../data/file_download_metadata/collections/quant-id_rat-training-06_c3.1-minified.json'),
   'quant-id/rat-training-06/c3.0': () => import('../data/file_download_metadata/collections/quant-id_rat-training-06_c3.0-minified.json'),
+  'quant-id/rat-training-06/c2.1': () => import('../data/file_download_metadata/collections/quant-id_rat-training-06_c2.1-minified.json'),
   'quant-id/rat-training-06/c2.0': () => import('../data/file_download_metadata/collections/quant-id_rat-training-06_c2.0-minified.json'),
   'quant-id/rat-training-06/c1.0': () => import('../data/file_download_metadata/collections/quant-id_rat-training-06_c1.0-minified.json'),
+  'analysis/rat-training-06/c3.1': () => import('../data/file_download_metadata/collections/analysis_rat-training-06_c3.1-minified.json'),
+  'analysis/rat-training-06/c3.0': () => import('../data/file_download_metadata/collections/analysis_rat-training-06_c3.0-minified.json'),
+  'analysis/rat-training-06/c2.1': () => import('../data/file_download_metadata/collections/analysis_rat-training-06_c2.1-minified.json'),
   'analysis/rat-training-06/c2.0': () => import('../data/file_download_metadata/collections/analysis_rat-training-06_c2.0-minified.json'),
   'analysis/rat-training-06/c1.0': () => import('../data/file_download_metadata/collections/analysis_rat-training-06_c1.0-minified.json'),
   'phenotype/rat-training-06/c4.0': () => import('../data/file_download_metadata/collections/phenotype_rat-training-06_c4.0-minified.json'),
