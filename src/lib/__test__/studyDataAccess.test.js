@@ -55,7 +55,7 @@ describe('visibleVersions', () => {
   test('internal users see every version, including consortium-only ones', () => {
     const versions = visibleVersions(ratTraining06.dataTypes.quantID, 'internal');
 
-    expect(versions).toHaveLength(3);
+    expect(versions).toHaveLength(5);
   });
 });
 

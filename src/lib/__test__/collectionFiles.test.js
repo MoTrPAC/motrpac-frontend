@@ -42,6 +42,7 @@ describe('entitlement', () => {
   test('external users are not offered consortium-only collections', () => {
     const external = entitledPrefixes('external');
     expect(external).not.toContain('quant-id/rat-training-06/c3.0');
+    expect(external).not.toContain('analysis/rat-training-06/c3.1');
     expect(external).not.toContain('quant-id/rat-acute-06/c1.0');
     expect(external).not.toContain('phenotype/human-eqc/c14.0');
   });

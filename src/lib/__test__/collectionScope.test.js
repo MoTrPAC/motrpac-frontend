@@ -120,7 +120,7 @@ describe('resolveScope - what gets loaded', () => {
     const scope = resolveScope(at(`${FILE_BROWSER_PATH}/rat-training-06`), 'internal');
     expect(scope.selected).toEqual([]);
     expect(scope.prefixes).toEqual(scope.available);
-    expect(scope.prefixes).toHaveLength(6);
+    expect(scope.prefixes).toHaveLength(11);
   });
 
   test('the same study URL resolves smaller for an external user', () => {

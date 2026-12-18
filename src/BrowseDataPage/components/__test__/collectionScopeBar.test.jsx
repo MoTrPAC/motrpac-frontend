@@ -97,6 +97,6 @@ describe('CollectionScopeBar - a selection reaching outside the study in scope',
       await store.dispatch(actions.selectCollections([inScope, outOfScope]));
     });
 
-    expect(screen.getByText(/2 of 6 collections in Endurance Training/i)).toBeInTheDocument();
+    expect(screen.getByText(/2 of 11 collections in Endurance Training/i)).toBeInTheDocument();
   });
 });

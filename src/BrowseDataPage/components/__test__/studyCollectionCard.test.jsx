@@ -20,7 +20,7 @@ describe('StudyCollectionCard - genome badge access control', () => {
   test('internal users see the Rn8 badge (latest overall, consortium-only)', () => {
     render(<StudyCollectionCard study={ratTraining06} userType="internal" />);
 
-    expect(screen.getByText('Rn8')).toBeInTheDocument();
+    expect(screen.getAllByText('Rn8').length).toBeGreaterThan(0);
   });
 });
 
@@ -41,7 +41,7 @@ describe('StudyCollectionCard - GCS-path reveal', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /gcp storage/i })[0]);
 
     expect(
-      screen.getByText(`gs://${bucketName}/quant-id/rat-training-06/c3.0`)
+      screen.getByText(`gs://${bucketName}/quant-id/rat-training-06/c3.1`)
     ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /open/i })).not.toBeInTheDocument();
   });
@@ -70,7 +70,7 @@ describe('StudyCollectionCard - release stage badges', () => {
     expect(screen.queryByText('CR')).not.toBeInTheDocument();
   });
 
-  test('internal users see the consortium stage code on rat-training-06 Quant-ID (c3.0)', () => {
+  test('internal users see the consortium stage code on rat-training-06 Quant-ID (c3.1)', () => {
     render(<StudyCollectionCard study={ratTraining06} userType="internal" />);
 
     expect(screen.getAllByText('CR').length).toBeGreaterThan(0);
