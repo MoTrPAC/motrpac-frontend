@@ -26,7 +26,10 @@
       ],
       "collections": [
         "analysis/rat-training-06/c1.0",
-        "analysis/rat-training-06/c2.0"
+        "analysis/rat-training-06/c2.0",
+        "analysis/rat-training-06/c2.1",
+        "analysis/rat-training-06/c3.0",
+        "analysis/rat-training-06/c3.1"
       ]
     },
     {
@@ -53,11 +56,16 @@
         "analysis/rat-acute-06/c2.0",
         "analysis/rat-training-06/c1.0",
         "analysis/rat-training-06/c2.0",
+        "analysis/rat-training-06/c2.1",
+        "analysis/rat-training-06/c3.0",
+        "analysis/rat-training-06/c3.1",
         "quant-id/rat-acute-06/c1.0",
         "quant-id/rat-acute-06/c2.0",
         "quant-id/rat-training-06/c1.0",
         "quant-id/rat-training-06/c2.0",
-        "quant-id/rat-training-06/c3.0"
+        "quant-id/rat-training-06/c2.1",
+        "quant-id/rat-training-06/c3.0",
+        "quant-id/rat-training-06/c3.1"
       ]
     },
     {
@@ -82,10 +90,15 @@
         "analysis/rat-acute-06/c2.0",
         "analysis/rat-training-06/c1.0",
         "analysis/rat-training-06/c2.0",
+        "analysis/rat-training-06/c2.1",
+        "analysis/rat-training-06/c3.0",
+        "analysis/rat-training-06/c3.1",
         "quant-id/rat-acute-06/c2.0",
         "quant-id/rat-training-06/c1.0",
         "quant-id/rat-training-06/c2.0",
-        "quant-id/rat-training-06/c3.0"
+        "quant-id/rat-training-06/c2.1",
+        "quant-id/rat-training-06/c3.0",
+        "quant-id/rat-training-06/c3.1"
       ]
     },
     {

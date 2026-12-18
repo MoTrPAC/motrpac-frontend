@@ -41,10 +41,24 @@ const studyDataCards = [
     dataTypes: {
       quantID: [
         {
-          collection: 'c3.0',
+          collection: 'c3.1',
           referenceGenome: 'Rn8',
           latest: true,
+          storageLocation: `gs://${bucketName}/quant-id/rat-training-06/c3.1`,
+          releaseStage: 'consortium',
+        },
+        {
+          collection: 'c3.0',
+          referenceGenome: 'Rn8',
+          latest: false,
           storageLocation: `gs://${bucketName}/quant-id/rat-training-06/c3.0`,
+          releaseStage: 'consortium',
+        },
+        {
+          collection: 'c2.1',
+          referenceGenome: 'Rn7',
+          latest: false,
+          storageLocation: `gs://${bucketName}/quant-id/rat-training-06/c2.1`,
           releaseStage: 'consortium',
         },
         {
@@ -64,9 +78,30 @@ const studyDataCards = [
       ],
       analysis: [
         {
+          collection: 'c3.1',
+          referenceGenome: 'Rn8',
+          latest: true,
+          storageLocation: `gs://${bucketName}/analysis/rat-training-06/c3.1`,
+          releaseStage: 'consortium',
+        },
+        {
+          collection: 'c3.0',
+          referenceGenome: 'Rn8',
+          latest: false,
+          storageLocation: `gs://${bucketName}/analysis/rat-training-06/c3.0`,
+          releaseStage: 'consortium',
+        },
+        {
+          collection: 'c2.1',
+          referenceGenome: 'Rn7',
+          latest: false,
+          storageLocation: `gs://${bucketName}/analysis/rat-training-06/c2.1`,
+          releaseStage: 'consortium',
+        },
+        {
           collection: 'c2.0',
           referenceGenome: 'Rn7',
-          latest: true,
+          latest: false,
           storageLocation: `gs://${bucketName}/analysis/rat-training-06/c2.0`,
           releaseStage: 'public',
         },
